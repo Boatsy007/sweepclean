@@ -40,6 +40,15 @@ export const site = {
   profiles: [facebook] as string[],
   /** Facebook page URL – rendered by FacebookLink. Set to null to hide the button. */
   facebook: facebook as string | null,
+  /**
+   * Google Business Profile links for the Google reviews section (src/components/GoogleReviews.tsx).
+   * Set `placeId` (Business Profile → Place ID, or Google's Place ID Finder) and both buttons work:
+   * "Read all reviews" and "Write a Google review". Or paste the exact links instead:
+   * `reviewUrl` = the "Ask for reviews" share link from your Business Profile (g.page/r/…/review),
+   * `profileUrl` = your Business Profile on Google Maps. Leave all three null to hide the buttons.
+   * These are public links, not credentials. Review data itself is fetched server-side (src/lib/reviews.ts).
+   */
+  googleBusiness: { placeId: null as string | null, reviewUrl: null as string | null, profileUrl: null as string | null },
   /** How quickly you reply to a quote request. Only promise what you can keep. */
   quoteResponse: "within one business day",
 

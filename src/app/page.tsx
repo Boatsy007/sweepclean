@@ -7,6 +7,7 @@ import { generalFaqs } from "@/lib/faqs";
 import { site, telHref } from "@/lib/site";
 import { Icon } from "@/components/Icon";
 import { PhoneNumber } from "@/components/PhoneNumber";
+import { GoogleReviews } from "@/components/GoogleReviews";
 import { ServiceVisual } from "@/components/ServiceVisual";
 import { photos } from "@/lib/photos";
 import { Faqs } from "@/components/Faqs";
@@ -249,6 +250,9 @@ export default function Home() {
           <PromisePanel className="lg:col-span-2" />
         </div>
       </section>
+
+      {/* GOOGLE REVIEWS – genuine reviews from Google, or an empty state (static; loads reviews in the browser) */}
+      <GoogleReviews className="pb-0 sm:pb-0" />
 
       {/* AREAS */}
       <section className="container-x py-16 sm:py-20" aria-labelledby="areas-h">

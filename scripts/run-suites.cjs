@@ -20,6 +20,8 @@ const suites = [
   ["webhook-b", ["scripts/webhook-check.cjs"], { LEAD_WEBHOOK_URL: "http://127.0.0.1:3299/hook" }, { CASES: "b", WEBHOOK_PORT: "3299" }],
   // Enquiry delivery with a simulated Resend (starts its own servers, one per delivery setting).
   ["delivery", ["scripts/delivery-check.cjs"], null],
+  // Google reviews with a simulated Google (starts its own servers, one per reviews setting).
+  ["reviews", ["scripts/reviews-check.cjs"], null],
 ];
 
 async function waitFor(url, ms = 30000) {
