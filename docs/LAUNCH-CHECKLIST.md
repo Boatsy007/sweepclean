@@ -3,7 +3,7 @@
 Nothing below is optional. The site hides anything that isn't set, but it can't take leads until **lead delivery** is configured.
 
 ## 1. Business facts – `src/lib/site.ts`
-- [x] `phone`: 0490 216 363 (click-to-call everywhere)
+- [x] `phone`: 0468 279 378, shown with "0468 2 SWEPT" underneath (`phoneWord`; click-to-call everywhere)
 - [x] `email` – hey@sweptcleans.com.au (confirmed 2026-11-19)
 - [x] `legalName` – Swept Residential and Commercial Cleaning (registered business name, confirmed 2026-11-19)
 - [x] `abn` – 80 230 927 825 (confirmed 2026-11-19; passes the ABN checksum)

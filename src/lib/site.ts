@@ -19,7 +19,9 @@ export const site = {
     "Regular, deep, bond, Airbnb, carpet and commercial cleaning across Brisbane, Logan, the Gold Coast and Tweed Heads. Get a written quote online in about two minutes.",
 
   /** Contact details. Leave null until real – the UI hides anything that is null. */
-  phone: "0490 216 363" as string | null, // display format
+  phone: "0468 279 378" as string | null, // display format
+  /** Memorable version of the phone number, shown smaller underneath it wherever the number is displayed (0468 2 SWEPT = 0468 279 378). */
+  phoneWord: "0468 2 SWEPT" as string | null,
   email: "hey@sweptcleans.com.au" as string | null,
   abn: "80 230 927 825" as string | null, // display format; structured data uses the 11 digits
 

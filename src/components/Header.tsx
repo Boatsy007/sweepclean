@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "./SweptMark";
 import { Icon } from "./Icon";
+import { PhoneNumber } from "./PhoneNumber";
 import { services } from "@/lib/services";
 import { track } from "@/lib/analytics";
 import { site, telHref } from "@/lib/site";
@@ -99,7 +100,7 @@ export function Header() {
           {site.phone && (
             <>
               <a href={telHref(site.phone)} className="hidden items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 font-display text-[1.05rem] font-semibold hover:bg-lavender xl:inline-flex">
-                <Icon name="phone" className="size-5" />{site.phone}
+                <Icon name="phone" className="size-5" /><PhoneNumber />
               </a>
               <a href={telHref(site.phone)} aria-label={`Call Swept on ${site.phone}`} className="grid size-11 place-items-center rounded-full hover:bg-lavender xl:hidden">
                 <Icon name="phone" className="size-6" />

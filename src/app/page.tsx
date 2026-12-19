@@ -6,6 +6,7 @@ import { services } from "@/lib/services";
 import { generalFaqs } from "@/lib/faqs";
 import { site, telHref } from "@/lib/site";
 import { Icon } from "@/components/Icon";
+import { PhoneNumber } from "@/components/PhoneNumber";
 import { ServiceVisual } from "@/components/ServiceVisual";
 import { photos } from "@/lib/photos";
 import { Faqs } from "@/components/Faqs";
@@ -101,7 +102,7 @@ export default function Home() {
               <div className="hidden items-center gap-6 lg:flex">
                 {site.phone && (
                   <a href={telHref(site.phone)} className="btn-outline !min-h-12 whitespace-nowrap !px-5 text-[0.98rem]">
-                    <Icon name="phone" className="size-[1.1rem]" />{site.phone}
+                    <Icon name="phone" className="size-[1.1rem]" /><PhoneNumber />
                   </a>
                 )}
                 <Link href="/services" className="inline-flex items-center gap-1 whitespace-nowrap font-display text-[0.98rem] font-semibold text-violet underline decoration-violet/40 underline-offset-4 hover:decoration-violet">

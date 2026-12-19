@@ -8,6 +8,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CtaBand } from "@/components/CtaBand";
 import { Faqs } from "@/components/Faqs";
 import { Icon } from "@/components/Icon";
+import { PhoneNumber } from "@/components/PhoneNumber";
 import { JsonLd } from "@/components/JsonLd";
 import { SweptMark } from "@/components/SweptMark";
 import { PromiseSeal } from "@/components/SweptPromise";
@@ -85,7 +86,7 @@ export default function SweptPromisePage() {
             <p className="mt-4 max-w-xl leading-relaxed">It&apos;s how we work on every clean – homes and businesses, first visit or fiftieth – so you can book Swept with confidence, even the first time.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <CtaLink intent="quote" location="promise_hero" context={{ page_type: "general" }} href="/quote" className="btn-primary !min-h-14 !px-7 text-lg">Get a free quote <Icon name="arrow" className="size-5" /></CtaLink>
-              {site.phone && <a href={telHref(site.phone)} className="btn-outline !min-h-14 !px-6"><Icon name="phone" className="size-5" />{site.phone}</a>}
+              {site.phone && <a href={telHref(site.phone)} className="btn-outline !min-h-14 !px-6"><Icon name="phone" className="size-5" /><PhoneNumber /></a>}
             </div>
           </div>
           <div className="order-first flex justify-center lg:order-none">

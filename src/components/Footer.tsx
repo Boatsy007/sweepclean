@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CtaLink } from "./CtaLink";
 import { LOGIN_PATH } from "@/lib/bookingKoala";
 import { Logo } from "./SweptMark";
+import { PhoneNumber } from "./PhoneNumber";
 import { services } from "@/lib/services";
 import { areas } from "@/lib/areas";
 import { site, telHref } from "@/lib/site";
@@ -22,7 +23,7 @@ export function Footer() {
         <div>
           <h2 className="font-display text-sm font-bold uppercase tracking-[0.18em] text-white">Contact</h2>
           <ul className="mt-4 space-y-2.5">
-            {site.phone && <li><a href={telHref(site.phone)} className="hover:text-white">{site.phone}</a></li>}
+            {site.phone && <li><a href={telHref(site.phone)} className="hover:text-white"><PhoneNumber wordClassName="text-white/60" /></a></li>}
             {site.email && <li><a href={`mailto:${site.email}`} className="hover:text-white">{site.email}</a></li>}
             <li><Link href="/contact" className="hover:text-white">Contact us</Link></li>
             <li><Link href={site.promise.path} className="hover:text-white">{site.promise.name}</Link></li>

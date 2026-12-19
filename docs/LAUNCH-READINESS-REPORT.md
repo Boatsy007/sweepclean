@@ -149,7 +149,7 @@ Before = the SEO build (`04df225`). After = this branch. Format: Performance | L
 | Registered business name | Swept Residential and Commercial Cleaning | Footer, privacy policy, Organization `legalName`; matches the BookingKoala account name |
 | ABN | 80 230 927 825 | Footer, Organization `taxID` (80230927825) |
 | Email | hey@sweptcleans.com.au | Footer, contact page, privacy, structured data, `llms.txt`, scam guide; lead email default; Resend sender quotes@sweptcleans.com.au |
-| Phone | 0490 216 363 (`tel:+61490216363`) | Header, sticky bar, footer, contact, booking and login pages, structured data, scam guide |
+| Phone | 0468 279 378 (`tel:+61468279378`), with "0468 2 SWEPT" shown underneath via `PhoneNumber` | Header, sticky bar, footer, contact, booking and login pages, structured data, scam guide |
 
 The phone number and email appear as hard-coded text in only one place, the "avoid scams" guide, and they match `site.ts`. Everything else reads from `src/lib/site.ts`. The old `swept.com.au` email appears only as a history note in `SEO-PRODUCTION-REPORT.md`.
 

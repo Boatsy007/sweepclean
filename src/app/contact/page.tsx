@@ -9,6 +9,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CtaBand } from "@/components/CtaBand";
 import { Faqs } from "@/components/Faqs";
 import { Icon } from "@/components/Icon";
+import { PhoneNumber } from "@/components/PhoneNumber";
 import { JsonLd } from "@/components/JsonLd";
 import { QuoteForm } from "@/components/QuoteForm";
 import { pageMeta } from "@/lib/seo";
@@ -97,7 +98,7 @@ export default function Contact() {
             <h1 className="text-4xl font-extrabold sm:text-5xl">Contact Swept Cleaning</h1>
             <p className="mt-4 text-lg leading-relaxed">The fastest way to a price is our <Link href="/quote" className="font-semibold text-violet underline underline-offset-4">online quote</Link>. Prefer to chat first? Call, email, or leave your number and we&apos;ll call you back.</p>
             <ul className="mt-8 space-y-5">
-              {site.phone && <li className="flex gap-4"><Icon name="phone" className="size-6 text-violet" /><a href={telHref(site.phone)} className="font-display text-xl font-semibold text-navy">{site.phone}</a></li>}
+              {site.phone && <li className="flex gap-4"><Icon name="phone" className="size-6 text-violet" /><a href={telHref(site.phone)} className="font-display text-xl font-semibold text-navy"><PhoneNumber wordClassName="text-violet-ink" /></a></li>}
               {site.email && <li className="flex gap-4"><Icon name="mail" className="size-6 text-violet" /><a href={`mailto:${site.email}`} className="font-display text-xl font-semibold text-navy">{site.email}</a></li>}
               <li className="flex gap-4"><Icon name="clock" className="size-6 shrink-0 text-violet" /><span><strong className="block text-navy">Enquiry hours</strong>{site.responseHours}</span></li>
               <li className="flex gap-4"><Icon name="pin" className="size-6 shrink-0 text-violet" /><span><strong className="block text-navy">Service area</strong>Brisbane, Logan, Gold Coast and Tweed Heads</span></li>
@@ -121,7 +122,7 @@ export default function Contact() {
               <span className="grid size-12 place-items-center rounded-xl bg-violet text-white"><Icon name={w.icon} className="size-6" /></span>
               <h3 className="mt-4 text-lg font-bold">{w.title}</h3>
               <p className="mt-2 flex-1 leading-relaxed">{w.body}</p>
-              <a href={w.href} className="mt-4 break-words font-display font-semibold text-violet underline underline-offset-4">{w.cta}</a>
+              <a href={w.href} className="mt-4 break-words font-display font-semibold text-violet underline underline-offset-4">{w.icon === "phone" ? <PhoneNumber /> : w.cta}</a>
             </li>
           ))}
         </ul>

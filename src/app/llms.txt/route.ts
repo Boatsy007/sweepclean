@@ -24,7 +24,7 @@ export function GET() {
     `- Service area: Brisbane, Logan, Gold Coast (QLD) and Tweed Heads (NSW)`,
     `- Quote: free, written, sent ${site.quoteResponse}`,
     `- Enquiry hours: ${site.responseHours}`,
-    ...(site.phone ? [`- Phone: ${site.phone}`] : []),
+    ...(site.phone ? [`- Phone: ${site.phone}${site.phoneWord ? ` (${site.phoneWord})` : ""}`] : []),
     ...(site.email ? [`- Email: ${site.email}`] : []),
     `- Request a quote: ${u}/quote`,
     "",

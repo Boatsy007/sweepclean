@@ -226,7 +226,7 @@ Not blockers, but due before turning on analytics: the thank-you URL carries the
 
 ## H. Remaining opportunities (not implemented)
 
-- **Google Business Profile.** Set it up as a service-area business with no address shown, using exactly "Swept Cleaning", 0490 216 363 and the website URL. Then add the profile URL to `site.profiles`, which feeds `sameAs`.
+- **Google Business Profile.** Set it up as a service-area business with no address shown, using exactly "Swept Cleaning", 0468 279 378 and the website URL. Then add the profile URL to `site.profiles`, which feeds `sameAs`.
 - **Genuine reviews.** Ask real customers after each job. Show them only once they exist. Never mark up your own reviews for stars.
 - **Citations.** Consistent name, phone and website on reputable Australian directories (True Local, Yelp AU, Hotfrog, Word of Mouth), plus Bing Places and Apple Business Connect.
 - **Backlinks.** Local suppliers, real estate agencies and property managers (bond cleans), community and sporting sponsorships, NDIS plan managers.
