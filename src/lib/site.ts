@@ -10,6 +10,9 @@
 
 import { isIndexable, resolveSiteOrigin } from "./siteConfig";
 
+/** Swept's Facebook page. Shown as a Facebook button (footer, contact page) and listed in `profiles`. */
+const facebook = "https://www.facebook.com/sweptcleans";
+
 export const site = {
   name: "Swept",
   /** Registered business name (ABR). Shown in the footer and privacy policy, and as legalName in structured data. */
@@ -34,7 +37,9 @@ export const site = {
    * Add each one as it goes live – these feed `sameAs` in structured data, which
    * helps Google and AI assistants connect the profiles to this site.
    */
-  profiles: [] as string[],
+  profiles: [facebook] as string[],
+  /** Facebook page URL – rendered by FacebookLink. Set to null to hide the button. */
+  facebook: facebook as string | null,
   /** How quickly you reply to a quote request. Only promise what you can keep. */
   quoteResponse: "within one business day",
 

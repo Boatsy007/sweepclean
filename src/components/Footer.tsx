@@ -3,6 +3,7 @@ import { CtaLink } from "./CtaLink";
 import { LOGIN_PATH } from "@/lib/bookingKoala";
 import { Logo } from "./SweptMark";
 import { PhoneNumber } from "./PhoneNumber";
+import { FacebookLink } from "./FacebookLink";
 import { services } from "@/lib/services";
 import { areas } from "@/lib/areas";
 import { site, telHref } from "@/lib/site";
@@ -16,6 +17,7 @@ export function Footer() {
           <p className="mt-5 max-w-xs leading-relaxed">House cleaning across Brisbane, Logan, the Gold Coast and Tweed Heads. Weekly, fortnightly and monthly cleans, tailored to your home.</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
             <CtaLink intent="quote" location="footer" href="/quote" className="btn-white">Get a free quote</CtaLink>
+            <FacebookLink variant="footer" />
           </div>
         </div>
         <FooterCol title="Services" links={services.map((s) => ({ href: `/services/${s.slug}`, label: s.name }))} />

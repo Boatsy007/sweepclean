@@ -10,6 +10,7 @@ import { CtaBand } from "@/components/CtaBand";
 import { Faqs } from "@/components/Faqs";
 import { Icon } from "@/components/Icon";
 import { PhoneNumber } from "@/components/PhoneNumber";
+import { FacebookLink } from "@/components/FacebookLink";
 import { JsonLd } from "@/components/JsonLd";
 import { QuoteForm } from "@/components/QuoteForm";
 import { pageMeta } from "@/lib/seo";
@@ -100,6 +101,7 @@ export default function Contact() {
             <ul className="mt-8 space-y-5">
               {site.phone && <li className="flex gap-4"><Icon name="phone" className="size-6 text-violet" /><a href={telHref(site.phone)} className="font-display text-xl font-semibold text-navy"><PhoneNumber wordClassName="text-violet-ink" /></a></li>}
               {site.email && <li className="flex gap-4"><Icon name="mail" className="size-6 text-violet" /><a href={`mailto:${site.email}`} className="font-display text-xl font-semibold text-navy">{site.email}</a></li>}
+              {site.facebook && <li><FacebookLink variant="contact" /></li>}
               <li className="flex gap-4"><Icon name="clock" className="size-6 shrink-0 text-violet" /><span><strong className="block text-navy">Enquiry hours</strong>{site.responseHours}</span></li>
               <li className="flex gap-4"><Icon name="pin" className="size-6 shrink-0 text-violet" /><span><strong className="block text-navy">Service area</strong>Brisbane, Logan, Gold Coast and Tweed Heads</span></li>
               {trustLabel() && <li className="flex gap-4"><Icon name="shield" className="size-6 shrink-0 text-violet" /><span><strong className="block text-navy">{trustLabel()}</strong>Every clean is backed by <Link href={site.promise.path} className="font-semibold text-violet underline underline-offset-2">{site.promise.name}</Link>.</span></li>}

@@ -26,6 +26,7 @@ export function GET() {
     `- Enquiry hours: ${site.responseHours}`,
     ...(site.phone ? [`- Phone: ${site.phone}${site.phoneWord ? ` (${site.phoneWord})` : ""}`] : []),
     ...(site.email ? [`- Email: ${site.email}`] : []),
+    ...(site.facebook ? [`- Facebook: ${site.facebook}`] : []),
     `- Request a quote: ${u}/quote`,
     "",
     "## Services",
