@@ -32,22 +32,31 @@ Set **one** of these in `site.googleBusiness`:
 
 ## Step 2 – automatic reviews: Google Business Profile API (recommended; no Maps billing)
 
-**Requirements:** a verified Business Profile, a Google Cloud project, and approved API access.
+**Requirements (Google's Prerequisites page, updated 9 Dec 2026):**
+- a Business Profile that is **verified and active for 60+ days**, with this website listed on it;
+- a Google Cloud project and an **Organization** account;
+- approved API access – apply from an email that is an owner or manager of the Business Profile. The project's quota is **0 QPM until approved** and 300 QPM once approved.
 
 1. In Google Cloud, create a project. Enable the **My Business Account Management API**, **My Business Business Information API** and the reviews API: the legacy **Google My Business API** (v4) or the newer **Business Profile Reviews API** (`businessprofilereviews.googleapis.com`, v1alpha).
-2. Request access with Google's **Business Profile API access request form**, choosing "Application for Basic API Access". Google reviews these requests within about 14 days. Until it's approved, the project's quota is 0.
+2. Request access with Google's **Business Profile API access request form**, choosing "Application for Basic API Access". Include the Cloud project number. Until it's approved, the project's quota is 0 and nothing will load.
 3. Create an **OAuth client** of type Web application. Sign in once as the Business Profile owner or a manager, with the scope `https://www.googleapis.com/auth/business.manage`, and keep the **refresh token**. Restrict the OAuth client to this use and don't share it.
 4. Find the **account ID** and **location ID**, using the Account Management and Business Information APIs.
 5. In **Vercel → Settings → Environment Variables (Production only)**, add:
    - `GBP_CLIENT_ID`, `GBP_CLIENT_SECRET`, `GBP_REFRESH_TOKEN`
    - `GBP_ACCOUNT_ID` (needed for v4), `GBP_LOCATION_ID`
-   - optional: `GBP_REVIEWS_API=v1alpha` to use the newer endpoint; v4 is the default
+   - optional: `GBP_REVIEWS_API=v1alpha` to use the newer Business Profile Reviews API. v4 is the default: Google says the v4.9 review methods "remain available" with no deprecation announced, while v1alpha is an **alpha** channel that "can still change". With v1alpha the total comes from `totalSize` and the average from `locations.getReviewSummary`.
    - optional: `GOOGLE_REVIEWS_CACHE_SECONDS`, the refresh interval in seconds (default 3600)
 
    Never add them as `NEXT_PUBLIC_…` variables, because those would be sent to the browser.
 6. Redeploy, then open `/api/reviews`. It should show `"status":"ok"` and `"source":"gbp"`. With zero reviews you'll see `"count":0`, and the site keeps the empty state.
 
-**Cost:** the Business Profile APIs have no usage charges. The Cloud project needs no billing account for them.
+**Cost:** Google's Business Profile API docs list no usage charges (unlike the Places API). Google's setup page says to enable billing "if prompted" – if Cloud asks for billing to enable these APIs, check with the owner before adding it.
+
+**Google's content rules we follow (Business Profile APIs policies, updated 9 Dec 2026):**
+- Content may be stored only temporarily (**30 days at most**), securely, and **not manipulated or aggregated**. The site keeps reviews in server memory and the CDN for an hour (up to a day if Google is down), and shows the reviewer name, stars, date and text exactly as Google returns them – no editing, shortening, translating or filtering by star rating. Long reviews are clamped visually with "Read more"; the full text is always there.
+- Attribution and Google brand features must be shown as provided: each review shows the reviewer's name (or "A Google user" when Google marks it anonymous), and the section says "Reviews and ratings from Google".
+- The section must not imitate the Business Profile interface or suggest a partnership with Google – it uses the site's own design and wording.
+- Credentials must be kept secure: they live only in server-side environment variables.
 
 ## Fallback – Places API (New) (billable; needs the owner's approval)
 
@@ -55,10 +64,12 @@ Only use this if Business Profile API access is refused.
 
 **Limits and terms:**
 - Returns at most **5** reviews, chosen by Google.
-- Billed under the **Place Details Enterprise + Atmosphere** SKU (about US$25 per 1,000 calls after a monthly free allowance; check Google's current price list).
+- Billed under the **Place Details Enterprise + Atmosphere** SKU: 1,000 free calls a month, then US$25 per 1,000 (Google Maps Platform price list, updated 16 Dec 2026; check it again before enabling).
 - Requires a billing account.
 - Google's terms don't allow storing or caching the review content (only the Place ID may be stored). So every visitor who scrolls to the section makes one billed call.
 - The reviewer's name, and their profile link and photo when provided, must be shown with each review. The code does this.
+- Without a Google Map, a **Google Maps** attribution must be shown (logo preferred, the text "Google Maps" where space is limited). The code shows "Reviews and ratings from Google Maps" for this source. Adding the official logo instead would be a design change for the owner to approve.
+- The site must have public Terms of Use and a Privacy Policy that incorporate Google's Terms of Service and Privacy Policy – check this before enabling.
 
 **Set up:**
 - `GOOGLE_REVIEWS_PROVIDER=places`, `GOOGLE_PLACES_API_KEY` and `GOOGLE_PLACE_ID`.

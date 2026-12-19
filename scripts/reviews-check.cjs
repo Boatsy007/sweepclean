@@ -48,6 +48,12 @@ const mockSrv = http.createServer((req, res) => {
     if (req.url.startsWith("/oauth2.googleapis.com/token")) return mode === "fail" ? send(res, 500, { error: "x" }) : send(res, 200, { access_token: "ya29.mock", expires_in: 3599 });
     if (mode === "fail") return send(res, 500, { error: { message: "simulated" } });
     if (req.url.startsWith("/mybusiness.googleapis.com/") || req.url.startsWith("/businessprofilereviews.googleapis.com/")) {
+      if (req.url.startsWith("/businessprofilereviews.googleapis.com/")) {
+        // v1alpha shapes: integer starRating, reviewer.profilePhotoUri, totalSize; average from reviewSummary.
+        if (/\/reviewSummary(\?|$)/.test(req.url)) return send(res, 200, mode === "zero" ? { name: "locations/222/reviewSummary" } : { name: "locations/222/reviewSummary", averageRating: 4.7, reviewCount: 23 });
+        const v1 = gbpReviews.map(({ reviewer, starRating, ...r }) => ({ ...r, name: `locations/222/reviews/${r.reviewId}`, starRating: { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 }[starRating], reviewer: reviewer.isAnonymous ? {} : { displayName: reviewer.displayName, profilePhotoUri: reviewer.profilePhotoUrl } }));
+        return mode === "zero" ? send(res, 200, {}) : send(res, 200, { reviews: v1, totalSize: 23 });
+      }
       return mode === "zero" ? send(res, 200, {}) : send(res, 200, { reviews: gbpReviews, averageRating: 4.25, totalReviewCount: 4 });
     }
     if (req.url.startsWith("/places.googleapis.com/")) {
@@ -131,7 +137,7 @@ const ld = (html) => [...html.matchAll(/<script type="application\/ld\+json"[^>]
     expect("GBP: newest first", j.reviews.map((x) => x.id).join(",") === "r3,r1,r2,r4", j.reviews.map((x) => x.id).join(","));
     const by = Object.fromEntries(j.reviews.map((x) => [x.id, x]));
     expect("GBP: anonymous reviewer shown as 'A Google user'", by.r2.author === "A Google user" && !by.r2.photoUrl);
-    expect("GBP: translated review shows the original words", by.r3.text.startsWith("Buen servicio") && !/Translated by Google/.test(by.r3.text), by.r3.text);
+    expect("GBP: review text passed through exactly as Google provides it (not edited)", by.r3.text === gbpReviews[2].comment, by.r3.text);
     expect("GBP: photo from a non-Google host dropped, Google photo kept", !by.r3.photoUrl && by.r1.photoUrl === "https://lh3.googleusercontent.com/a/photo1");
     expect("GBP: star-only review kept with empty text", by.r4.rating === 5 && by.r4.text === "");
     const raw = JSON.stringify(j);
@@ -160,7 +166,10 @@ const ld = (html) => [...html.matchAll(/<script type="application\/ld\+json"[^>]
   // 4. v1alpha endpoint.
   await withServer({ ...GBP, GBP_ACCOUNT_ID: "", GBP_REVIEWS_API: "v1alpha" }, async (base) => {
     const r = await api(base);
-    expect("GBP v1alpha: uses businessprofilereviews host, no account ID needed", r.json.status === "ok" && hits.some((h) => h.url.startsWith("/businessprofilereviews.googleapis.com/v1alpha/locations/222/reviews")));
+    expect("GBP v1alpha: uses businessprofilereviews host, no account ID needed", r.json.status === "ok" && hits.some((h) => h.url.startsWith("/businessprofilereviews.googleapis.com/v1alpha/locations/222/reviews?")));
+    expect("GBP v1alpha: average rating from getReviewSummary (with the access token)", hits.some((h) => h.url === "/businessprofilereviews.googleapis.com/v1alpha/locations/222/reviewSummary" && h.auth === "Bearer ya29.mock") && r.json.rating === 4.7 && r.json.count === 23, JSON.stringify({ r: r.json.rating, c: r.json.count }));
+    const by = Object.fromEntries(r.json.reviews.map((x) => [x.id, x]));
+    expect("GBP v1alpha: integer star ratings and profilePhotoUri read", by.r1 && by.r1.rating === 5 && by.r1.photoUrl === "https://lh3.googleusercontent.com/a/photo1" && by.r3.rating === 3 && !by.r3.photoUrl, JSON.stringify(by.r1));
   });
 
   // 5. Zero reviews → empty state.
@@ -222,6 +231,7 @@ const ld = (html) => [...html.matchAll(/<script type="application\/ld\+json"[^>]
       await page.waitForSelector('[data-reviews-state="reviews"]', { timeout: 8000 }).catch(() => {});
       const a = page.locator('#reviews a[href="https://www.google.com/maps/contrib/123"]');
       expect("Places: author name links to the reviewer's Google profile (nofollow)", (await a.count()) === 1 && /nofollow/.test((await a.getAttribute("rel")) || ""));
+      expect("Places: 'Google Maps' text attribution shown", (await page.locator("#reviews").innerText()).includes("Reviews and ratings from Google Maps"));
     });
   });
 

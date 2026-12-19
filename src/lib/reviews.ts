@@ -16,6 +16,10 @@ import type { PublicReview, ReviewsPayload } from "./reviewsShared";
  *         GOOGLE_REVIEWS_PROVIDER=places is set explicitly, with GOOGLE_PLACES_API_KEY and GOOGLE_PLACE_ID –
  *         an API key on its own never switches it on. Needs the owner's approval first.
  *
+ * Google's Business Profile APIs policies (Content storage) allow keeping limited Content only temporarily
+ * (max 30 days), securely and without manipulating or aggregating it – so reviews are held in server
+ * memory / the CDN for an hour (a day at most if Google is down) and shown exactly as Google returns them.
+ *
  * Failures never reach the page: every call has a timeout, errors return { status: "error" }, and the
  * last good result is served for up to a day if Google is temporarily unavailable (gbp only).
  */
@@ -24,7 +28,6 @@ const TIMEOUT_MS = 5000;
 const STALE_IF_ERROR_MS = 24 * 60 * 60 * 1000;
 const ERROR_RETRY_MS = 5 * 60 * 1000;
 const MAX_REVIEWS = 12;
-const MAX_TEXT = 1500;
 
 type Env = Record<string, string | undefined>;
 type Provider = "gbp" | "places" | "none";
@@ -62,14 +65,8 @@ const safeLink = (u: unknown): string | undefined => {
   if (typeof u !== "string") return undefined;
   try { const url = new URL(u); return url.protocol === "https:" && /(^|\.)google\.[a-z.]+$/.test(url.hostname) ? url.href : undefined; } catch { return undefined; }
 };
-/** Google appends machine translations as "(Translated by Google) … (Original) …" – show the reviewer's own words. */
-const cleanText = (t: unknown): string => {
-  let s = typeof t === "string" ? t : "";
-  const original = s.split(/\n?\(Original\)\n?/);
-  if (original.length > 1 && /\(Translated by Google\)/.test(original[0])) s = original[original.length - 1];
-  s = s.replace(/\(Translated by Google\)[\s\S]*$/, "").trim();
-  return s.length > MAX_TEXT ? s.slice(0, MAX_TEXT - 1).trimEnd() + "…" : s;
-};
+/** Review text exactly as Google provides it (not shortened, translated or edited – the page clamps long text with "Read more"). */
+const textOf = (t: unknown): string => (typeof t === "string" ? t.trim() : "");
 const isoOr = (t: unknown) => (typeof t === "string" && !Number.isNaN(Date.parse(t)) ? new Date(t).toISOString() : "");
 
 async function getJson(url: string, init: RequestInit = {}): Promise<Record<string, unknown>> {
@@ -89,27 +86,35 @@ async function fetchGbp(env: Env): Promise<ReviewsPayload> {
   if (!access) throw new Error("no access token");
   const loc = env.GBP_LOCATION_ID!.replace(/^.*locations\//, "");
   const acct = (env.GBP_ACCOUNT_ID || "").replace(/^.*accounts\//, "");
-  const url = env.GBP_REVIEWS_API === "v1alpha"
-    ? `https://businessprofilereviews.googleapis.com/v1alpha/locations/${encodeURIComponent(loc)}/reviews?pageSize=50`
-    : `https://mybusiness.googleapis.com/v4/accounts/${encodeURIComponent(acct)}/locations/${encodeURIComponent(loc)}/reviews?pageSize=50&orderBy=${encodeURIComponent("updateTime desc")}`;
-  const data = await getJson(url, { headers: { Authorization: `Bearer ${access}` } });
+  const auth = { headers: { Authorization: `Bearer ${access}` } };
+  const order = `orderBy=${encodeURIComponent("updateTime desc")}`;
+  const v1alpha = env.GBP_REVIEWS_API === "v1alpha";
+  // v4 (mybusiness, accounts.locations.reviews.list) returns averageRating + totalReviewCount with the list.
+  // v1alpha (businessprofilereviews, locations.reviews.list) returns totalSize; the average rating comes from
+  // locations.getReviewSummary (averageRating, reviewCount). Field names per Google's v4.9 → v1alpha migration guide.
+  const [data, summary] = v1alpha
+    ? await Promise.all([
+        getJson(`https://businessprofilereviews.googleapis.com/v1alpha/locations/${encodeURIComponent(loc)}/reviews?pageSize=50&${order}`, auth),
+        getJson(`https://businessprofilereviews.googleapis.com/v1alpha/locations/${encodeURIComponent(loc)}/reviewSummary`, auth),
+      ])
+    : [await getJson(`https://mybusiness.googleapis.com/v4/accounts/${encodeURIComponent(acct)}/locations/${encodeURIComponent(loc)}/reviews?pageSize=50&${order}`, auth), null];
   const raw = Array.isArray(data.reviews) ? (data.reviews as Record<string, unknown>[]) : [];
   const reviews: PublicReview[] = [];
   for (const r of raw) {
-    const rating = toRating(r.starRating ?? r.rating);
+    const rating = toRating(r.starRating ?? r.rating); // v4: "ONE".."FIVE"; v1alpha: 1..5
     if (!rating) continue;
     const who = (r.reviewer ?? {}) as Record<string, unknown>;
     reviews.push({
       id: String(r.reviewId ?? r.name ?? reviews.length),
       author: who.isAnonymous || typeof who.displayName !== "string" || !who.displayName.trim() ? "A Google user" : who.displayName.trim().slice(0, 80),
-      photoUrl: who.isAnonymous ? undefined : safePhoto(who.profilePhotoUrl),
+      photoUrl: who.isAnonymous ? undefined : safePhoto(who.profilePhotoUri ?? who.profilePhotoUrl),
       rating,
-      text: cleanText(r.comment),
+      text: textOf(r.comment),
       time: isoOr(r.createTime ?? r.updateTime),
     });
   }
-  const avg = Number(data.averageRating);
-  const total = Number(data.totalReviewCount);
+  const avg = Number(summary ? summary.averageRating : data.averageRating);
+  const total = Number(summary ? summary.reviewCount ?? data.totalSize : data.totalReviewCount);
   return finish({ status: "ok", source: "gbp", rating: Number.isFinite(avg) && avg > 0 ? Math.round(avg * 10) / 10 : null, count: Number.isFinite(total) ? total : reviews.length, reviews });
 }
 
@@ -131,7 +136,7 @@ async function fetchPlaces(env: Env): Promise<ReviewsPayload> {
       authorUrl: safeLink(a.uri),
       photoUrl: safePhoto(a.photoUri),
       rating,
-      text: cleanText(text),
+      text: textOf(text),
       time: isoOr(r.publishTime),
     });
   }

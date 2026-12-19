@@ -72,7 +72,7 @@ export function GoogleReviewsLive({ children, headingId, links }: { children: Re
             {reviews.map((r) => <ReviewCard key={r.id} review={r} />)}
           </ul>
           <p className="mt-6 text-sm text-slate">
-            {data.count && data.count > reviews.length ? `Showing the ${reviews.length} most recent of ${data.count} reviews. ` : ""}Reviews and ratings from Google.
+            {data.count && data.count > reviews.length ? `Showing the ${reviews.length} most recent of ${data.count} reviews. ` : ""}Reviews and ratings from {data.source === "places" ? "Google Maps" : "Google"}.
           </p>
         </>
       ) : (
