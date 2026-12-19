@@ -5,52 +5,41 @@ import { googleReviewLinks } from "@/lib/reviewsShared";
 /*
  * Google reviews section – reusable (homepage now; a reviews page later).
  *
- * The section is static HTML: it never waits for Google, so it can't slow down or break the page.
- * GoogleReviewsLive fetches /api/reviews in the browser when the section comes near the screen and,
- * if Google returns genuine reviews, shows them in place of the empty state below.
- * No review structured data is added (no self-serving review stars).
+ * Static HTML: a compact "review us on Google" invitation that never depends on the Google API and
+ * never waits for it. GoogleReviewsLive fetches /api/reviews in the browser when the section comes near
+ * the screen and, only if Google returns genuine reviews, expands into the full reviews section
+ * (rating, count and review cards). No review structured data is added (no self-serving review stars).
  */
 export function GoogleReviews({ id = "reviews", className = "" }: { id?: string; className?: string }) {
   const links = googleReviewLinks();
   const headingId = `${id}-h`;
   return (
     <section id={id} className={`container-x scroll-mt-24 py-16 sm:py-20 ${className}`} aria-labelledby={headingId}>
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-2xl">
-          <p className="eyebrow">Customer reviews</p>
-          <h2 id={headingId} className="mt-3 text-3xl font-extrabold sm:text-[2.5rem]">Reviews on Google</h2>
-          <p className="mt-4 text-lg leading-relaxed">Genuine reviews from Swept&apos;s Google Business Profile, shown here as customers publish them.</p>
-        </div>
-        {(links.read || links.write) && (
-          <div className="flex flex-wrap gap-3">
-            {links.read && (
-              <a href={links.read} target="_blank" rel="noopener noreferrer" className="btn-outline !min-h-12 whitespace-nowrap !px-5">
-                Read all reviews<span className="sr-only"> on Google (opens in a new tab)</span>
-              </a>
-            )}
-            {links.write && (
-              <a href={links.write} target="_blank" rel="noopener noreferrer" className="btn-outline !min-h-12 whitespace-nowrap !px-5">
-                Write a Google review<span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            )}
+      <GoogleReviewsLive headingId={headingId} links={links}>
+        {/* Compact invitation (zero reviews, not configured, or Google unavailable). Never shows a rating or count. */}
+        <div className="card flex flex-col gap-5 p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-start gap-4">
+            <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-2xl bg-lilac text-violet-ink">
+              <Icon name="chat" className="size-6" />
+            </span>
+            <div>
+              <h2 id={headingId} className="text-2xl font-extrabold sm:text-[1.75rem]">Reviews on Google</h2>
+              <p className="mt-1.5 max-w-xl leading-relaxed">Had a clean with Swept? We&apos;d love to hear how it went – a short Google review helps other local households choose with confidence.</p>
+            </div>
           </div>
-        )}
-      </div>
-
-      <GoogleReviewsLive>
-        {/* Empty state: true whether or not reviews exist yet – it never shows a rating or a count. */}
-        <div className="card mt-10 flex flex-col items-center px-6 py-12 text-center sm:px-10">
-          <span className="grid size-14 place-items-center rounded-2xl bg-lilac text-violet-ink">
-            <Icon name="chat" className="size-7" />
-          </span>
-          <h3 className="mt-5 text-2xl font-extrabold">We&apos;d love to hear how your clean went</h3>
-          <p className="mt-3 max-w-xl leading-relaxed">
-            Reviews from our Google Business Profile appear here as they&apos;re published. If we&apos;ve cleaned for you, a short Google review helps other households choose with confidence.
-          </p>
-          {links.write && (
-            <a href={links.write} target="_blank" rel="noopener noreferrer" className="btn-outline mt-6 !min-h-12 !px-6">
-              Write a Google review<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow" className="size-4" />
-            </a>
+          {(links.write || links.read) && (
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 md:shrink-0 md:justify-end">
+              {links.write && (
+                <a href={links.write} target="_blank" rel="noopener noreferrer" className="btn-outline !min-h-12 whitespace-nowrap !px-5">
+                  Write a Google review<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
+              {links.read && (
+                <a href={links.read} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 whitespace-nowrap font-display font-semibold text-violet underline decoration-violet/40 underline-offset-4 hover:decoration-violet">
+                  Read all reviews<span className="sr-only"> on Google (opens in a new tab)</span> <Icon name="arrow" className="size-4" />
+                </a>
+              )}
+            </div>
           )}
         </div>
       </GoogleReviewsLive>

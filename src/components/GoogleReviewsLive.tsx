@@ -7,9 +7,11 @@ import { REVIEWS_SHOWN, type PublicReview, type ReviewsPayload } from "@/lib/rev
  * Browser half of the Google reviews section. Fetches /api/reviews once, when the section is within
  * ~1,200px of the screen (so nothing is requested for visitors who never scroll that far and the
  * reviews are in place before they're seen). Until then – or if Google is unavailable, not yet set
- * up, or there are no reviews – it shows `children` (the static empty state). No third-party scripts.
+ * up, or there are no reviews – it shows `children` (the static compact invitation). When genuine
+ * reviews exist it expands into the full section. No third-party scripts.
  */
-export function GoogleReviewsLive({ children }: { children: ReactNode }) {
+type Links = { read: string | null; write: string | null };
+export function GoogleReviewsLive({ children, headingId, links }: { children: ReactNode; headingId: string; links: Links }) {
   const ref = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<ReviewsPayload | null>(null);
 
@@ -38,6 +40,27 @@ export function GoogleReviewsLive({ children }: { children: ReactNode }) {
     <div ref={ref} data-reviews-state={hasReviews ? "reviews" : "empty"}>
       {hasReviews ? (
         <>
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="eyebrow">Customer reviews</p>
+              <h2 id={headingId} className="mt-3 text-3xl font-extrabold sm:text-[2.5rem]">Reviews on Google</h2>
+              <p className="mt-4 text-lg leading-relaxed">Genuine reviews from Swept&apos;s Google Business Profile, shown here as customers publish them.</p>
+            </div>
+            {(links.read || links.write) && (
+              <div className="flex flex-wrap gap-3">
+                {links.read && (
+                  <a href={links.read} target="_blank" rel="noopener noreferrer" className="btn-outline !min-h-12 whitespace-nowrap !px-5">
+                    Read all reviews<span className="sr-only"> on Google (opens in a new tab)</span>
+                  </a>
+                )}
+                {links.write && (
+                  <a href={links.write} target="_blank" rel="noopener noreferrer" className="btn-outline !min-h-12 whitespace-nowrap !px-5">
+                    Write a Google review<span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
           {data.rating != null && data.count ? (
             <p className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1" aria-label={`Rated ${data.rating.toFixed(1)} out of 5 from ${data.count} Google ${data.count === 1 ? "review" : "reviews"}`}>
               <span aria-hidden="true" className="font-display text-4xl font-extrabold text-navy">{data.rating.toFixed(1)}</span>

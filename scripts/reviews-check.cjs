@@ -99,12 +99,14 @@ const ld = (html) => [...html.matchAll(/<script type="application\/ld\+json"[^>]
     expect("Not configured: /api/reviews → 200 unconfigured, no reviews", r.status === 200 && r.json.status === "unconfigured" && r.json.reviews.length === 0, JSON.stringify(r.json));
     expect("Not configured: CDN-cacheable and noindex", /s-maxage=3600/.test(r.cc) && r.xr === "noindex", `${r.cc} / ${r.xr}`);
     const html = await (await fetch(base + "/")).text();
-    expect("Homepage HTML has the reviews section and empty state", /id="reviews-h"[^>]*>Reviews on Google</.test(html) && /We&#x27;d love to hear how your clean went|We'd love to hear how your clean went/.test(html));
+    expect("Homepage HTML has the reviews section as a compact invitation (static, no API needed)", /id="reviews-h"[^>]*>Reviews on Google</.test(html) && /Had a clean with Swept\? We(&#x27;|')d love to hear how it went/.test(html) && !/Customer reviews</.test(html));
     expect("Homepage HTML shows no rating, count or stars", !/out of 5|Google reviews<|\d(\.\d)? stars/i.test(html.replace(/<script[\s\S]*?<\/script>/g, "")));
     expect("No review/rating structured data on the homepage", !/"(Review|AggregateRating)"|reviewRating|aggregateRating/.test(ld(html)));
     await browse(base, async (page, errors, calls) => {
       await page.locator("#reviews").scrollIntoViewIfNeeded(); await page.waitForTimeout(800);
-      expect("Browser: empty state shown, no page errors", (await page.locator('[data-reviews-state="empty"]').count()) === 1 && errors.length === 0, errors.join("; "));
+      expect("Browser: compact invitation shown, no page errors", (await page.locator('[data-reviews-state="empty"]').count()) === 1 && (await page.locator("#reviews .card").count()) === 1 && errors.length === 0, errors.join("; "));
+      const box = await page.locator("#reviews .card").boundingBox();
+      expect("Browser: invitation is compact (under 260px tall on desktop)", box && box.height < 260, box && String(Math.round(box.height)));
       expect("Browser: one /api/reviews request", calls.length === 1, String(calls.length));
     });
     expect("Not configured: no call to Google", hits.length === 0, JSON.stringify(hits));
@@ -148,10 +150,11 @@ const ld = (html) => [...html.matchAll(/<script type="application\/ld\+json"[^>]
       expect("Browser: per-review star labels", (await page.locator('#reviews [aria-label="Rated 5 out of 5"]').count()) === 2);
       expect("Browser: HTML in review text shown as text (not run)", txt.includes("<img src=x onerror=alert(1)>") && (await page.locator('#reviews img[src="x"]').count()) === 0);
       expect("Browser: attribution 'Reviews and ratings from Google'", txt.includes("Reviews and ratings from Google"));
+      expect("Browser: expanded to the full section (one h2, eyebrow, no invitation)", (await page.locator("#reviews h2").count()) === 1 && /customer reviews/i.test(txt) && !txt.includes("Had a clean with Swept"));
       expect("Browser: no page errors", errors.length === 0, errors.join("; "));
     });
     const html = await (await fetch(base + "/")).text();
-    expect("GBP: homepage HTML still static empty state (reviews load in the browser) and no review schema", /We&#x27;d love|We'd love/.test(html) && !/"(Review|AggregateRating)"/.test(ld(html)));
+    expect("GBP: homepage HTML still the static invitation (reviews load in the browser) and no review schema", /Had a clean with Swept/.test(html) && !/"(Review|AggregateRating)"/.test(ld(html)));
   });
 
   // 4. v1alpha endpoint.
