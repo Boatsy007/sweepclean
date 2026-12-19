@@ -108,7 +108,11 @@ const ld = (html) => [...html.matchAll(/<script type="application\/ld\+json"[^>]
     expect("Homepage HTML has the reviews section as a compact invitation (static, no API needed)", /id="reviews-h"[^>]*>Reviews on Google</.test(html) && /Had a clean with Swept\? We(&#x27;|')d love to hear how it went/.test(html) && !/Customer reviews</.test(html));
     expect("Homepage HTML shows no rating, count or stars", !/out of 5|Google reviews<|\d(\.\d)? stars/i.test(html.replace(/<script[\s\S]*?<\/script>/g, "")));
     expect("No review/rating structured data on the homepage", !/"(Review|AggregateRating)"|reviewRating|aggregateRating/.test(ld(html)));
+    expect("Hero badge in static HTML: unrated, links to the configured Google review link, no rating", /data-google-badge="unrated"/.test(html) && html.includes('href="https://g.page/r/CR7NNzK52ulNEAI/review"') && /Leave us a Google review/.test(html));
+    expect("Write a Google review button uses the configured link (works without the API)", /<a href="https:\/\/g\.page\/r\/CR7NNzK52ulNEAI\/review"[^>]*>Write a Google review/.test(html));
     await browse(base, async (page, errors, calls) => {
+      await page.waitForTimeout(3000);
+      expect("Browser: badge stays unrated (no number or stars) when Google isn't connected", (await page.locator('[data-google-badge="unrated"]').count()) === 1 && (await page.locator("[data-google-badge] linearGradient").count()) === 0);
       await page.locator("#reviews").scrollIntoViewIfNeeded(); await page.waitForTimeout(800);
       expect("Browser: compact invitation shown, no page errors", (await page.locator('[data-reviews-state="empty"]').count()) === 1 && (await page.locator("#reviews .card").count()) === 1 && errors.length === 0, errors.join("; "));
       const box = await page.locator("#reviews .card").boundingBox();
@@ -145,9 +149,11 @@ const ld = (html) => [...html.matchAll(/<script type="application\/ld\+json"[^>]
     expect("GBP: CDN cache 1 hour + stale-while-revalidate", /s-maxage=3600/.test(r.cc) && /stale-while-revalidate=86400/.test(r.cc), r.cc);
     const before = hits.length; await api(base);
     expect("GBP: second request served from the server cache (no new Google call)", hits.length === before);
-    await browse(base, async (page, errors) => {
+    await browse(base, async (page, errors, calls) => {
       await page.locator("#reviews").scrollIntoViewIfNeeded();
       await page.waitForSelector('[data-reviews-state="reviews"]', { timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(500);
+      expect("Browser: a single /api/reviews request for the page (shared loader)", calls.length === 1, String(calls.length));
       const cards = page.locator("#reviews li.card");
       expect("Browser: 4 review cards shown", (await cards.count()) === 4, String(await cards.count()));
       const txt = await page.locator("#reviews").innerText();

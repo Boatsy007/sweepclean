@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { REVIEWS_SHOWN, type PublicReview, type ReviewsPayload } from "@/lib/reviewsShared";
+import { loadReviews } from "@/lib/reviewsClient";
+import { RatingStars as Stars } from "./RatingStars";
 
 /*
- * Browser half of the Google reviews section. Fetches /api/reviews once, when the section is within
+ * Browser half of the Google reviews section. Fetches /api/reviews once (shared with the hero badge), when the section is within
  * ~1,200px of the screen (so nothing is requested for visitors who never scroll that far and the
  * reviews are in place before they're seen). Until then – or if Google is unavailable, not yet set
  * up, or there are no reviews – it shows `children` (the static compact invitation). When genuine
@@ -22,10 +24,7 @@ export function GoogleReviewsLive({ children, headingId, links }: { children: Re
     const load = () => {
       if (done) return;
       done = true;
-      fetch("/api/reviews", { signal: AbortSignal.timeout(8000) })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((j: ReviewsPayload | null) => { if (j && j.status === "ok" && Array.isArray(j.reviews)) setData(j); })
-        .catch(() => {});
+      loadReviews().then((j) => { if (j) setData(j); });
     };
     if (!("IntersectionObserver" in window)) { load(); return; }
     const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { load(); io.disconnect(); } }, { rootMargin: "1200px 0px" });
@@ -121,19 +120,3 @@ function ReviewCard({ review: r }: { review: PublicReview }) {
 }
 
 /** Five stars, filled to the nearest half. Amber to match Google's star colour. */
-function Stars({ value, className = "size-5", label }: { value: number; className?: string; label?: string }) {
-  const rounded = Math.round(value * 2) / 2;
-  return (
-    <span className="flex items-center gap-0.5" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
-      {[1, 2, 3, 4, 5].map((i) => {
-        const fill = rounded >= i ? 1 : rounded >= i - 0.5 ? 0.5 : 0;
-        return (
-          <svg key={i} viewBox="0 0 24 24" className={className} aria-hidden="true">
-            <defs><linearGradient id={`h${i}-${fill}`}><stop offset={`${fill * 100}%`} stopColor="#E9A516" /><stop offset={`${fill * 100}%`} stopColor="#D7E2E7" /></linearGradient></defs>
-            <path fill={`url(#h${i}-${fill})`} d="M12 2.8l2.83 5.73 6.32.92-4.57 4.46 1.08 6.3L12 17.24l-5.66 2.97 1.08-6.3L2.85 9.45l6.32-.92L12 2.8Z" />
-          </svg>
-        );
-      })}
-    </span>
-  );
-}

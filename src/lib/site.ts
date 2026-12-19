@@ -48,7 +48,12 @@ export const site = {
    * `profileUrl` = your Business Profile on Google Maps. Leave all three null to hide the buttons.
    * These are public links, not credentials. Review data itself is fetched server-side (src/lib/reviews.ts).
    */
-  googleBusiness: { placeId: null as string | null, reviewUrl: null as string | null, profileUrl: null as string | null },
+  googleBusiness: {
+    placeId: null as string | null,
+    /** Swept's official "Ask for reviews" link from the Business Profile (supplied by the owner). */
+    reviewUrl: "https://g.page/r/CR7NNzK52ulNEAI/review" as string | null,
+    profileUrl: null as string | null,
+  },
   /** How quickly you reply to a quote request. Only promise what you can keep. */
   quoteResponse: "within one business day",
 

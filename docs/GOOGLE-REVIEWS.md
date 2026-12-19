@@ -2,6 +2,8 @@
 
 The homepage has a **Reviews on Google** section (`src/components/GoogleReviews.tsx`, reusable on any page). It shows genuine reviews from Swept's Google Business Profile, newest first, with the reviewer's name, photo (when Google provides one), star rating, date and text, plus the overall Google rating and review count. New reviews appear automatically, with no code changes.
 
+The homepage hero also has a **Google rating badge** under the "Get a free quote" button (`src/components/GoogleRatingBadge.tsx`). Once Google returns genuine reviews it shows Google's average rating (one decimal, e.g. 5.0 or 4.3), stars filled to that exact value, and the total review count, with Google's "G" mark and the word "Google". Until then it shows "Reviews on Google – Leave us a Google review" with no number or stars. It links to the profile's reviews (Place ID / `profileUrl`) or, if only the review link is set, to that. With no Google link configured it isn't rendered at all.
+
 Until a Google connection is configured, or whenever Google is unavailable, it shows an empty state. That state never shows a rating, stars or a count, and it stays true whether or not reviews exist.
 
 ## How it works
@@ -12,6 +14,8 @@ Until a Google connection is configured, or whenever Google is unavailable, it s
 | `src/components/GoogleReviewsLive.tsx` | Small browser component. When the section is within about 1,200px of the screen, it fetches `/api/reviews` once. If there are reviews, they replace the empty state. No third-party scripts. |
 | `src/app/api/reviews/route.ts` | Server endpoint. It returns public review data only and always answers 200 with a `status`. It's CDN-cached, `noindex`, and `/api/` is disallowed in robots.txt. |
 | `src/lib/reviews.ts` | **Server only.** Talks to Google using the credentials in environment variables. Every call times out after 5 seconds. Errors are cached for 5 minutes so Google is never hammered, and the last good reviews are served for up to 24 hours if Google fails. |
+| `src/components/GoogleRatingBadge.tsx` + `GoogleRatingBadgeLive.tsx` | Hero badge. The unrated state is in the static HTML at the same fixed height as the rated state (no layout shift). It asks for the reviews once the browser is idle. |
+| `src/lib/reviewsClient.ts` | Browser loader: one `/api/reviews` request per page view, shared by the badge and the section. |
 | `src/lib/reviewsShared.ts` | Types, and the button links built from `site.googleBusiness`. Nothing secret. |
 | `site.googleBusiness` in `src/lib/site.ts` | The Place ID or the exact links for the two buttons. These are public links, not credentials. |
 
@@ -20,6 +24,8 @@ Until a Google connection is configured, or whenever Google is unavailable, it s
 - No filtering by star rating. Every genuine review is eligible to be shown, so the section isn't a cherry-picked selection.
 
 ## Step 1 – buttons (no API needed)
+
+**Current set-up:** `reviewUrl` is Swept's "Ask for reviews" link, `https://g.page/r/CR7NNzK52ulNEAI/review` (supplied by the owner). It powers the "Write a Google review" button and the hero badge link, with no API involved. "Read all reviews" stays hidden until `placeId` or `profileUrl` is added – adding one also points the hero badge at the reviews list.
 
 Set **one** of these in `site.googleBusiness`:
 

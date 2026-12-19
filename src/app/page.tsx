@@ -8,6 +8,7 @@ import { site, telHref } from "@/lib/site";
 import { Icon } from "@/components/Icon";
 import { PhoneNumber } from "@/components/PhoneNumber";
 import { GoogleReviews } from "@/components/GoogleReviews";
+import { GoogleRatingBadge } from "@/components/GoogleRatingBadge";
 import { ServiceVisual } from "@/components/ServiceVisual";
 import { photos } from "@/lib/photos";
 import { Faqs } from "@/components/Faqs";
@@ -111,6 +112,8 @@ export default function Home() {
                 </Link>
               </div>
             </div>
+            {/* Google rating badge under the CTAs – only when the Business Profile link is configured */}
+            <GoogleRatingBadge className="intro mt-4 [--d:480ms] lg:mt-6" />
           </div>
 
           <div className="intro-right [--d:220ms]">
