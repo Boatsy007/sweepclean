@@ -409,7 +409,7 @@ export function QuoteForm({ initialMode = "quote", onBackToQuote }: { initialMod
             {step === LAST && (
               <div>
                 <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">How can we reach you?</h2>
-                <p className="mt-2">We&apos;ll be in touch {site.quoteResponse} to discuss your requirements. No spam, no sharing your details.</p>
+                <p className="mt-2">We&apos;ll be in touch to discuss your requirements. {site.responseStatement} No spam, no sharing your details.</p>
                 {commercial && (
                   <div className="mt-6">
                     <TextField id="businessName" label="Business name" autoComplete="organization" value={data.businessName} onChange={(v) => set("businessName", v)} />
@@ -526,7 +526,7 @@ function CallbackFields({ data, set, errors, headingRef, onBack }: { data: Data;
   return (
     <div>
       <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">Request a call back</h2>
-      <p className="mt-2">Leave your number and we&apos;ll call you {site.quoteResponse} to talk through your clean.</p>
+      <p className="mt-2">Leave your number and we&apos;ll call you to talk through your clean. {site.responseStatement}</p>
       <div className="mt-6 grid gap-5 sm:grid-cols-2">
         <TextField id="name" label="Your name" autoComplete="name" value={data.name} onChange={(v) => set("name", v)} error={errors.name} required />
         <TextField id="phone" label="Mobile" type="tel" inputMode="tel" autoComplete="tel" value={data.phone} onChange={(v) => set("phone", v)} error={errors.phone} required />

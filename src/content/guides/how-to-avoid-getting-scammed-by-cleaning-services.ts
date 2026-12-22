@@ -12,6 +12,8 @@ import { photos } from "@/lib/photos";
  *   or supply during it (NSW Government; Queensland Government termination notice).
  * - ACCC consumer guarantees; ABN Lookup.
  * No prices. Wording about scams is general – no specific businesses are named.
+ * Swept's checkable details (name, registered business name, ABN, website, phone, email, Facebook) come from
+ * src/lib/site.ts (owner-supplied; ABN passes the ABR checksum).
  */
 
 export const guide: Guide = {
@@ -189,7 +191,21 @@ export const guide: Guide = {
     { type: "h2", text: "Checking a message really is from Swept" },
     {
       type: "p",
-      text: "If you get a call, text or email claiming to be from Swept that you weren't expecting – especially one asking for payment or personal details – call us on 0468 279 378 (0468 2 SWEPT) or email hey@sweptcleans.com.au to check before you act. Our quotes are always in writing, and we'll never mind you calling to confirm. Learn more about [how we work](/why-swept) and [The Swept Promise](/swept-promise), or [request a free quote](/quote).",
+      text: "If you get a call, text or email claiming to be from Swept that you weren't expecting – especially one asking for payment or personal details – call us on 0468 279 378 (0468 2 SWEPT) or email hey@sweptcleans.com.au to check before you act. Our quotes are always in writing, and we'll never mind you calling to confirm. These are the details you can check us against:",
+    },
+    {
+      type: "ul",
+      items: [
+        "**Business name:** Swept Cleaning, registered as Swept Residential and Commercial Cleaning.",
+        "**ABN:** 80 230 927 825 – you can look it up on [ABN Lookup](https://abr.business.gov.au/).",
+        "**Website:** sweptcleans.com.au – check the address carefully before you enter any details.",
+        "**Phone and email:** 0468 279 378 and hey@sweptcleans.com.au.",
+        "**Facebook:** [facebook.com/sweptcleans](https://www.facebook.com/sweptcleans).",
+      ],
+    },
+    {
+      type: "p",
+      text: "If a message uses a different name, ABN, phone number or web address, don't pay it or reply with personal details – contact us on the details above instead. Learn more about [how we work](/why-swept) and [The Swept Promise](/swept-promise), or [request a free quote](/quote).",
     },
   ],
   faqs: [

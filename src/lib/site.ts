@@ -56,6 +56,12 @@ export const site = {
   },
   /** How quickly you reply to a quote request. Only promise what you can keep. */
   quoteResponse: "within one business day",
+  /**
+   * The owner-approved reply wording (22 Dec 2026). The one-hour figure is an aim, not a guarantee –
+   * always show it with the "up to one business day" allowance. Use this sentence verbatim wherever
+   * the site describes how quickly Swept responds.
+   */
+  responseStatement: "We aim to respond within 1 hour during business hours. Please allow up to one business day.",
 
   /** Set to true only once a current public liability policy is in place. */
   insured: true,

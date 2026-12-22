@@ -152,7 +152,7 @@ const ok = (m) => console.log("  ✓ " + m);
     const gl = ev.filter((e) => e.name === "generate_lead");
     if (gl.length === 1 && gl[0].params.lead_type === "quote_hero" && gl[0].params.cleaning_type === "airbnb" && gl[0].params.service === "airbnb-cleaning" && gl[0].params.form_location === "homepage_hero") ok("hero form success → exactly one generate_lead (quote_hero, airbnb)"); else fail(`hero form generate_lead ${JSON.stringify(gl)}`);
   }
-  if (await page.isVisible("text=Thanks! We've received your enquiry.") && await page.isVisible("text=Our team will be in touch within 1 hour during business hours")) ok("thank-you message as specified"); else fail("thank-you message");
+  if (await page.isVisible("text=Thanks! We've received your enquiry.") && await page.isVisible("text=We aim to respond within 1 hour during business hours. Please allow up to one business day.") && !(await page.isVisible("text=will be in touch within 1 hour"))) ok("thank-you message as specified (aim, not a guarantee)"); else fail("thank-you message");
   if (/Zelda|Person|example/.test(page.url())) fail("thank-you URL contains personal details"); else ok("thank-you URL has no personal details");
   await page.waitForFunction(() => (document.querySelector('meta[name="robots"]')?.content || "").includes("noindex"), null, { timeout: 4000 }).catch(() => {});
   if ((await page.evaluate(() => document.querySelector('meta[name="robots"]')?.content || "")).includes("noindex")) ok("thank-you page is noindex"); else fail("thank-you page indexable");

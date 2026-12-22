@@ -1,4 +1,5 @@
 import type { Faq } from "./services";
+import { site } from "./site";
 import { suburbsIn, type Suburb } from "./suburbs";
 import { profilesFor, type ProfileKey } from "./localProfiles";
 
@@ -15,7 +16,15 @@ export type ServiceArea = {
   intro: string;
   notes: { title: string; body: string }[];
   faqs: Faq[];
+  /**
+   * Optional hand-picked suburbs for "particularly good fit" links, by suburb name. Use when the
+   * housing-based ranking (topSuburbs) doesn't suit the service – e.g. commercial business hubs.
+   */
+  hubs?: string[];
 };
+
+/** Insurance FAQ, shown only while `site.insured` is true (owner-confirmed public liability cover). */
+const insuranceFaq = (q: string, a: string): Faq[] => (site.insured ? [{ q, a }] : []);
 
 /** Search-style label used in titles and H1s, e.g. "Bond Cleaning" → "Bond Cleaning Brisbane". */
 export const titleLabel: Record<string, string> = {
@@ -418,7 +427,7 @@ export const serviceAreas: Record<string, Record<string, ServiceArea>> = {
       faqs: [
         { q: "Do you clean offices in the Brisbane CBD?", a: "Yes, as well as Fortitude Valley, Newstead, South Brisbane and suburban offices." },
         { q: "Can you clean after hours?", a: "Yes. Tell us your preferred times and how access works, and we'll schedule around your business." },
-        { q: "Do you provide a certificate of currency?", a: "Yes – Swept holds public liability insurance, and commercial clients can ask for a copy of our certificate of currency." },
+        ...insuranceFaq("Do you provide a certificate of currency?", "Yes – Swept holds public liability insurance, and commercial clients can ask for a copy of our certificate of currency."),
       ],
     },
     logan: {
@@ -437,17 +446,21 @@ export const serviceAreas: Record<string, Record<string, ServiceArea>> = {
     },
     "gold-coast": {
       description: "Commercial and office cleaning on the Gold Coast – Southport, Robina and Varsity Lakes offices, shops and clinics, cleaned before or after hours.",
-      intro: "The Gold Coast's business hubs – Southport's CBD, Robina, Varsity Lakes and Bundall – are full of offices, clinics and shops that need consistent cleaning. Swept works before or after hours on a written checklist, with no lock-in.",
+      intro: "The Gold Coast's business centres – Southport's CBD, Surfers Paradise, Broadbeach, Robina and Varsity Lakes – are full of offices, consulting rooms and shops that need consistent cleaning. Swept cleans small and medium workplaces before or after hours, on a written checklist, with no lock-in contract.",
       notes: [
-        { title: "Office hubs", body: "We clean offices in Southport, Robina and Varsity Lakes, planning around building access and parking." },
-        { title: "Retail and hospitality fronts", body: "Shop floors, glass shopfronts and customer bathrooms cleaned before you open." },
-        { title: "Medical and allied health", body: "Clinics near Gold Coast University Hospital and across the Coast need consistent, careful cleaning of waiting areas and touchpoints." },
+        { title: "Office buildings", body: "We clean offices in Southport, Surfers Paradise, Robina and Varsity Lakes, planning around building access, alarm codes, lifts and parking." },
+        { title: "Shops and showrooms", body: "Shop floors, customer bathrooms and staff areas cleaned before you open, with interior glass doors spot-cleaned." },
+        { title: "Consulting rooms and small clinics", body: "Reception, waiting areas, bathrooms and touchpoints cleaned consistently on a written checklist, scheduled around your appointment times." },
       ],
       faqs: [
-        { q: "Do you clean offices in Southport and Robina?", a: "Yes, as well as Varsity Lakes, Bundall and suburban offices across the Gold Coast." },
+        { q: "Do you clean offices in Southport and Robina?", a: "Yes, as well as Surfers Paradise, Broadbeach, Varsity Lakes and offices in the other Gold Coast suburbs we cover." },
         { q: "Can you clean before we open?", a: "Yes. Tell us your opening hours and how access works, and we'll schedule the clean around them." },
-        { q: "Are you insured for commercial work?", a: "Yes – Swept holds public liability insurance, and we can provide a certificate of currency." },
+        { q: "How is commercial cleaning priced?", a: "Every workplace is quoted individually. The price depends on the size and layout of the premises, how often we clean, the number of bathrooms and kitchen areas, and access times. You'll get a written checklist and a price per clean before anything is booked." },
+        { q: "Is there a lock-in contract?", a: "No. Commercial cleans run visit to visit, and you can change the frequency or the checklist when you need to." },
+        { q: "Do you clean windows?", a: "We spot-clean interior glass doors and partitions as part of the office checklist. We don't currently offer external or shopfront window cleaning." },
+        ...insuranceFaq("Are you insured for commercial work?", "Yes – Swept holds public liability insurance, and we can provide a certificate of currency."),
       ],
+      hubs: ["Southport", "Surfers Paradise", "Broadbeach", "Robina", "Varsity Lakes", "Helensvale", "Nerang", "Burleigh Heads"],
     },
     "tweed-heads": {
       description: "Commercial cleaning in Tweed Heads – offices, shops and consulting rooms, cleaned before or after hours on a written checklist, in NSW time.",
@@ -455,12 +468,12 @@ export const serviceAreas: Record<string, Record<string, ServiceArea>> = {
       notes: [
         { title: "Cross-border businesses", body: "Many Tweed businesses work across both states. We confirm every visit in NSW time to avoid daylight-saving mix-ups." },
         { title: "Consulting rooms", body: "Waiting areas, bathrooms and touchpoints cleaned consistently on a written checklist." },
-        { title: "Shops", body: "Floors, glass and customer bathrooms cleaned before you open." },
+        { title: "Shops", body: "Floors, customer bathrooms and interior glass doors cleaned before you open." },
       ],
       faqs: [
         { q: "Do you clean offices in Tweed Heads?", a: "Yes – offices, shops and consulting rooms across Tweed Heads, Tweed Heads South and Banora Point." },
         { q: "Which time zone are visits booked in?", a: "NSW time, an hour ahead of Queensland during daylight saving." },
-        { q: "Can you provide a certificate of currency?", a: "Yes – Swept holds public liability insurance and can provide a copy for your records." },
+        ...insuranceFaq("Can you provide a certificate of currency?", "Yes – Swept holds public liability insurance and can provide a copy for your records."),
       ],
     },
   },

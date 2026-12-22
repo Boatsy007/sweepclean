@@ -1,4 +1,5 @@
 import type { Faq } from "@/lib/services";
+import Link from "next/link";
 import { Icon } from "./Icon";
 
 export function Faqs({ faqs }: { faqs: Faq[] }) {
@@ -10,7 +11,15 @@ export function Faqs({ faqs }: { faqs: Faq[] }) {
             <h3 className="text-[1.05rem]">{f.q}</h3>
             <Icon name="chevron" className="size-5 shrink-0 text-violet transition-transform group-open:rotate-180" />
           </summary>
-          <p className="px-5 pb-5 leading-relaxed sm:px-6">{f.a}</p>
+          <p className="px-5 pb-5 leading-relaxed sm:px-6">
+            {f.a}
+            {f.link && (
+              <>
+                {" "}
+                <Link href={f.link.href} className="font-semibold text-violet-ink underline underline-offset-2">{f.link.text}</Link>
+              </>
+            )}
+          </p>
         </details>
       ))}
     </div>

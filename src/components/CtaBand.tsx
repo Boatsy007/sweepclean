@@ -30,7 +30,7 @@ export function CtaBand({
           <CtaLink intent="quote" location={id} context={context} href={href ?? quote} className="btn-primary mt-7 !min-h-14 !px-8 text-lg">
             {cta ?? (book ? "Get a free quote" : "Request a quote")} <Icon name="arrow" className="size-5" />
           </CtaLink>
-          <p className="mt-4 text-sm">Free, no-obligation quote · We reply {site.quoteResponse}{trust ? ` · ${trust}` : ""}</p>
+          <p className="mt-4 text-sm">Free, no-obligation quote{trust ? ` · ${trust}` : ""}<span className="block">{site.responseStatement}</span></p>
         </div>
       </div>
     </section>

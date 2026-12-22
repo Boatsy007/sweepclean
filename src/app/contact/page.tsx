@@ -25,7 +25,7 @@ const ways = [
   {
     icon: "doc",
     title: "Get a quote online",
-    body: `The fastest way to a price. Tell us about your home in about two minutes and we'll reply with a written quote ${site.quoteResponse}.`,
+    body: `The fastest way to a price. Tell us about your home in about two minutes and we'll reply with a written quote. ${site.responseStatement}`,
     href: "/quote",
     cta: "Start your quote",
   },
@@ -56,7 +56,7 @@ const include = [
 const faqs: Faq[] = [
   {
     q: "How quickly will you get back to me?",
-    a: `We reply to quote requests and messages ${site.quoteResponse}. Our enquiry hours are ${site.responseHours}.`,
+    a: `${site.responseStatement} Our enquiry hours are ${site.responseHours}.`,
   },
   {
     q: "Can I send photos or my condition report?",

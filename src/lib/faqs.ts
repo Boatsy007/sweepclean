@@ -12,7 +12,7 @@ export const generalFaqs: Faq[] = [
   },
   {
     q: "How quickly will I get my quote?",
-    a: `We reply to quote requests ${site.quoteResponse}, ${site.responseHours.split(",")[0].toLowerCase()}.`,
+    a: `${site.responseStatement} Our business hours are ${site.responseHours}.`,
   },
   {
     q: "Can I choose what gets cleaned?",

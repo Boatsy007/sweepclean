@@ -15,6 +15,7 @@ import { Icon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMeta } from "@/lib/seo";
 import { AreaGuides } from "@/components/AreaGuides";
+import { getGuide, guidePath } from "@/lib/guides";
 import { profiles, profilesFor, servicesFor } from "@/lib/localProfiles";
 import { localFor } from "@/lib/suburbLocal";
 import { serviceAreaPath, serviceAreas } from "@/lib/serviceAreas";
@@ -45,6 +46,11 @@ export default async function SuburbPage({ params }: Props) {
   const a = areaFor(s);
   const near = nearby(s);
   const nsw = a.state === "NSW";
+  // Each area's house cleaning price guide (market ranges, sourced). Swept itself publishes no prices.
+  const priceGuide = getGuide(
+    ({ brisbane: "how-much-does-house-cleaning-cost-in-brisbane", logan: "how-much-does-house-cleaning-cost-in-logan",
+       "gold-coast": "average-price-cleaning-services-gold-coast", "tweed-heads": "average-price-cleaning-services-tweed-heads" } as Record<string, string>)[a.slug] ?? "",
+  );
   const path = suburbPath(s);
   const about = localFor(a.slug, s.slug);
   const keys = profilesFor(s);
@@ -71,6 +77,7 @@ export default async function SuburbPage({ params }: Props) {
     {
       q: `How much does house cleaning cost in ${s.name}?`,
       a: `Every home is different, so we quote each one. The price depends on the number of bedrooms and bathrooms, how often you'd like us to visit, the home's current condition and any extras such as inside the oven. You'll get a written price ${site.quoteResponse}, before anything is booked.`,
+      ...(priceGuide ? { link: { href: guidePath(priceGuide.slug), text: `See typical ${a.name} house cleaning prices.` } } : {}),
     },
     {
       q: `Do you offer bond cleaning in ${s.name}?`,

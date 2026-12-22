@@ -62,8 +62,8 @@ export default async function ServiceAreaPage({ params }: Props) {
     { name: s.name, path: `/services/${s.slug}` },
     { name: a.name, path },
   ];
-  const best = topSuburbs(slug, area, 8);
   const all = suburbsIn(area);
+  const best = c.hubs ? c.hubs.flatMap((n) => all.filter((x) => x.name === n)) : topSuburbs(slug, area, 8);
   const quoteHref = `/quote?service=${s.slug}`;
   const ctx = { page_type: "service_area" as const, service: slug, region: area };
   // Guides for this service: ones written for this area first, then general ones (never another area's).

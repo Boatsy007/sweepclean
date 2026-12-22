@@ -9,7 +9,7 @@ import { photos } from "@/lib/photos";
  *   don't mix vinegar and bleach, people with asthma/allergies should avoid mould clean-up).
  * - NSW Government "Staying healthy after a flood" and Tweed Shire Council cleaning and health advice (Tweed is NSW).
  * - ASIC flood guidance: contact your insurer, keep records/photos of damage.
- * - Swept facts from site.ts: quote reply within one business day; enquiries Mon–Sat 7am–6pm; availability for
+ * - Swept facts from site.ts: reply wording (aim: 1 hour in business hours; allow up to one business day); enquiries Mon–Sat 7am–6pm; availability for
  *   bond cleans depends on dates and location. No same-day promise and no prices (owner hasn't set either).
  */
 
@@ -40,7 +40,7 @@ export const guide: Guide = {
     {
       type: "tip",
       title: "The short answer",
-      text: "For an urgent clean, **call us** – it's the fastest way to find out whether we can fit you in. We reply to quote requests **within one business day**, and short-notice availability depends on your date and location, so we'll always tell you honestly what's possible. For **floodwater, sewage, fire damage or biohazards**, contact your insurer and a specialist restoration service first – those jobs need equipment and training a cleaning company doesn't have.",
+      text: "For an urgent clean, **call us** – it's the fastest way to find out whether we can fit you in. We aim to respond **within 1 hour during business hours** – please allow up to one business day – and short-notice availability depends on your date and location, so we'll always tell you honestly what's possible. For **floodwater, sewage, fire damage or biohazards**, contact your insurer and a specialist restoration service first – those jobs need equipment and training a cleaning company doesn't have.",
     },
 
     { type: "h2", text: "What counts as an emergency clean?" },
@@ -85,7 +85,7 @@ export const guide: Guide = {
       type: "ul",
       items: [
         "**Phone is fastest.** We answer enquiries Monday to Saturday, 7am–6pm (Queensland time). Call, tell us the date you need, and we'll tell you straight away whether we can make it.",
-        "**Online requests get a reply within one business day.** That's fine if your deadline is a few days away – for anything sooner, call.",
+        "**Online requests:** we aim to respond within 1 hour during business hours, but please allow up to one business day. That's fine if your deadline is a few days away – for anything sooner, call.",
         "**Availability depends on the date and where you are.** End-of-month vacate dates, school holidays and the summer moving season book out first. The more notice you can give, the better your chances.",
         "**We'll tell you what's realistic.** If we can't fit you in properly, we'll say so – a rushed clean that misses half the checklist doesn't help anyone.",
       ],
@@ -160,7 +160,7 @@ export const guide: Guide = {
     { type: "h2", text: "Need a clean in a hurry?" },
     {
       type: "p",
-      text: "Swept cleans homes and workplaces across [Brisbane](/areas/brisbane), [Logan](/areas/logan), the [Gold Coast](/areas/gold-coast) and [Tweed Heads](/areas/tweed-heads). Call us and we'll tell you straight away what's possible, or [request a quote online](/quote) and we'll reply within one business day.",
+      text: "Swept cleans homes and workplaces across [Brisbane](/areas/brisbane), [Logan](/areas/logan), the [Gold Coast](/areas/gold-coast) and [Tweed Heads](/areas/tweed-heads). Call us and we'll tell you straight away what's possible, or [request a quote online](/quote) – we aim to respond within 1 hour during business hours, but please allow up to one business day.",
     },
   ],
   faqs: [
@@ -170,7 +170,7 @@ export const guide: Guide = {
     },
     {
       q: "How quickly will I hear back?",
-      a: "We reply to online quote requests within one business day. For anything urgent, call us between 7am and 6pm, Monday to Saturday (Queensland time), for the fastest answer.",
+      a: "We aim to respond to online quote requests within 1 hour during business hours. Please allow up to one business day. For anything urgent, call us between 7am and 6pm, Monday to Saturday (Queensland time), for the fastest answer.",
     },
     {
       q: "Can you do a bond clean at short notice?",

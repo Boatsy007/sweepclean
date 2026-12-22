@@ -1,5 +1,6 @@
 export type ChecklistGroup = { room: string; items: string[] };
-export type Faq = { q: string; a: string };
+/** `link` adds a "Read more" link after the answer on the page only – FAQ structured data uses `a`. */
+export type Faq = { q: string; a: string; link?: { href: string; text: string } };
 
 export type Service = {
   slug: string;

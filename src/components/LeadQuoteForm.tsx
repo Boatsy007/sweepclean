@@ -246,9 +246,9 @@ export function LeadQuoteForm({
         <h2 id="hq-title" className="text-center text-[1.3rem] font-extrabold uppercase tracking-wide sm:text-[1.65rem]">{title}</h2>
         <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center text-sm">
           <span>Free, no obligation</span>
-          <span className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-navy"><Icon name="clock" className="size-4 shrink-0 text-violet" />We reply within 1 hour during business hours</span>
           {trustLabel() && <span className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-navy"><Icon name="shield" className="size-4 shrink-0 text-violet" />{trustLabel()}</span>}
         </p>
+        <p className="mx-auto mt-1 max-w-[24rem] text-center text-sm"><Icon name="clock" className="mr-1 inline size-4 -translate-y-px text-violet" />{site.responseStatement}</p>
         <div className="mt-5">{fields}</div>
         {rest}
         {promiseNote && (

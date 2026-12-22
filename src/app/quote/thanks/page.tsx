@@ -22,14 +22,14 @@ export default async function Thanks({ searchParams }: Props) {
         {callback ? (
           <>
             <h1 className="mt-6 text-4xl font-extrabold sm:text-5xl">Thanks<ThanksName /> – we&apos;ve got it.</h1>
-            <p className="mx-auto mt-4 max-w-xl text-lg">{`We'll call you back ${site.quoteResponse}.`}</p>
+            <p className="mx-auto mt-4 max-w-xl text-lg">{`We'll call you back. ${site.responseStatement}`}</p>
           </>
         ) : (
           <>
             <h1 className="mt-6 text-4xl font-extrabold sm:text-5xl">Thanks! We&apos;ve received your enquiry.</h1>
             <div className="mx-auto mt-4 max-w-xl space-y-3 text-lg">
               <p className="font-semibold text-navy">Thanks for contacting Swept Cleaning!</p>
-              <p>Our team will be in touch within 1 hour during business hours to discuss your cleaning needs and provide a personalised, no-obligation quote.</p>
+              <p>Our team will be in touch to discuss your cleaning needs and provide a personalised, no-obligation quote. {site.responseStatement}</p>
               <p>We look forward to helping you!</p>
             </div>
           </>
