@@ -4,7 +4,10 @@
  * suite. The quote API's rate limit and spam traps are per server process, so each suite starts with a
  * clean limit – without weakening or bypassing them.
  *
- *   npm run build && npm run test:all
+ *   NEXT_PUBLIC_QUOTE_FORM=website npm run build && npm run test:all
+ *
+ * The suites test our own quote form on /quote, so they need that build (it is also the way back from the form in
+ * Easywork). With the ordinary build, run scripts/easywork-form-check.cjs and scripts/seo-check.cjs.
  */
 const { spawn, spawnSync } = require("child_process");
 const path = require("path");
