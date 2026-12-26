@@ -69,22 +69,23 @@ document.getElementById("send").onclick = () => { parent.postMessage({ type: "ea
     console.log(`     ${at}: layout shift with the thank-you ${(await page.evaluate(() => window.cls)).toFixed(3)}`);
     if (PAGE === "/quote") {
       const own = page.locator("#qf-firstName"), frame = page.locator("main iframe");
+      const callback = () => page.locator("h2:has-text('Request a call back')").waitFor({ timeout: 5000 }).then(() => true, () => false);
       ok(`${at}: no second form offered after sending`, (await page.getByText("Request a quick call back").count()) + (await page.getByText("Use our simple form").count()) === 0);
-      await page.goto(BASE + PAGE, { waitUntil: "load" });
+      await page.goto(BASE + PAGE, { waitUntil: "networkidle" });
       await page.getByText("Request a quick call back").click();
-      ok(`${at}: the call-back form opens`, await page.locator("h2:has-text('Request a call back')").isVisible() && (await frame.count()) === 0);
+      ok(`${at}: the call-back form opens`, await callback() && (await frame.count()) === 0);
       await page.getByText("Back to the online quote").click();
       await page.getByText("Use our simple form").click();
       ok(`${at}: our own form opens, with the keyboard in its first field`, (await own.count()) === 1 && (await frame.count()) === 0 && await own.evaluate((e) => e === document.activeElement));
-      await page.goto(BASE + PAGE + "?service=ndis-cleaning", { waitUntil: "load" });
+      await page.goto(BASE + PAGE + "?service=ndis-cleaning", { waitUntil: "networkidle" });
       await page.locator("#qf-cleaningType").waitFor();
-      const ndis = async () => (await page.inputValue("#qf-cleaningType")) === "ndis_home_care";
+      const ndis = () => page.waitForFunction(() => document.querySelector("#qf-cleaningType")?.value === "ndis_home_care", null, { timeout: 5000 }).then(() => true, () => false);
       const before = await ndis();
       await page.getByText("Request a quick call back").click();
       await page.getByText("Back to the online quote").click();
       ok(`${at}: NDIS links open our own form with it chosen, also after the call-back form`, before && await ndis());
-      await page.goto(BASE + PAGE + "?mode=callback", { waitUntil: "load" });
-      ok(`${at}: ?mode=callback opens the call-back form`, await page.locator("h2:has-text('Request a call back')").waitFor({ timeout: 5000 }).then(() => true, () => false));
+      await page.goto(BASE + PAGE + "?mode=callback", { waitUntil: "networkidle" });
+      ok(`${at}: ?mode=callback opens the call-back form`, await callback());
     }
     ok(`${at}: nothing else outside was asked for`, outside.length === 0, [...new Set(outside)].slice(0, 3).join(" "));
     await page.context().close();
