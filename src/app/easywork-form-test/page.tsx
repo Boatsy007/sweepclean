@@ -1,4 +1,4 @@
-import { EasyworkForm } from "@/components/EasyworkForm";
+import { EasyworkQuoteForm } from "@/components/EasyworkQuoteForm";
 import { pageMeta } from "@/lib/seo";
 import { site, telHref } from "@/lib/site";
 
@@ -6,19 +6,8 @@ import { site, telHref } from "@/lib/site";
  * Unlisted test page for Swept's quote form in Easywork (requested by the owner). Nothing links here: keep it
  * out of the menu, footer, sitemap, llms.txt and robots.txt (search engines must be able to read its noindex).
  * It isn't secret – anyone with the address can open it. The website's own quote form (/quote) is unchanged.
- * To remove it, delete this folder and src/components/EasyworkForm.tsx.
+ * To remove it, delete this folder.
  */
-
-/**
- * The form's key: the 22 characters after /embed/ in the code Easywork gives for the form. Set the environment
- * variable EASYWORK_FORM_KEY in Vercel (Production) and redeploy, or replace "FORM-KEY" here. Until there is
- * a real key, the page says the form isn't connected yet.
- */
-const EASYWORK_FORM_KEY = process.env.EASYWORK_FORM_KEY?.trim() || "FORM-KEY";
-const connected = /^[A-Za-z0-9_-]{22}$/.test(EASYWORK_FORM_KEY);
-
-/** The sticky header at its tallest, on computers: 96px plus its border (77px on phones, src/components/Header.tsx). */
-const HEADER_HEIGHT = 97;
 
 export const metadata = {
   ...pageMeta({
@@ -45,11 +34,7 @@ export default function EasyworkFormTestPage() {
           {site.email && <>email <a href={`mailto:${site.email}`} className={link}>{site.email}</a></>}.
         </p>
         <div className="mt-8">
-          {connected ? (
-            <EasyworkForm src={`https://forms.easywork.au/embed/${EASYWORK_FORM_KEY}`} title="Request your free quote" headerHeight={HEADER_HEIGHT} />
-          ) : (
-            <p className="rounded-[var(--radius-card)] border border-lilac bg-white p-6">The online form on this page isn&apos;t connected yet. Please call or email us instead.</p>
-          )}
+          <EasyworkQuoteForm location="easywork_form_test" />
         </div>
       </div>
     </section>

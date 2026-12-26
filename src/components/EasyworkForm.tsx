@@ -12,18 +12,27 @@ const MAX_HEIGHT = 12000;
  *   (a server component), so the address is in the server HTML. Any other address leaves the box empty.
  * - `headerHeight` is the height in pixels of the website's sticky header, so a message the form scrolls to
  *   isn't hidden behind it.
- * - The form only sends its height and, after Next or Send, how far down to scroll. It never sends answers.
+ * - The form only sends its height, how far down to scroll after Next or Send, and that an enquiry was received
+ *   (`onSent`, called once at most for each form shown). It never sends answers.
  * - Easywork shows the form only on the website addresses saved in the form's settings: on previews and
  *   localhost the frame stays empty. Always put the phone number and email address next to it as ordinary text.
  * - Don't wrap it in `.card` or `.reveal`: their scroll animation would clip a form taller than the screen.
  */
-export function EasyworkForm({ src, title, headerHeight = 0 }: { src: string; title: string; headerHeight?: number }) {
+export function EasyworkForm({ src, title, headerHeight = 0, onSent }: { src: string; title: string; headerHeight?: number; onSent?: () => void }) {
   const ref = useRef<HTMLIFrameElement>(null);
+  const told = useRef(false);
+  const sent = useRef(onSent);
+  useEffect(() => { sent.current = onSent; });
   useEffect(() => {
     const frame = ref.current;
     if (!frame || !src.startsWith(`${EASYWORK_ORIGIN}/embed/`)) return;
     const onMessage = (e: MessageEvent) => {
-      if (e.origin !== EASYWORK_ORIGIN || e.source !== frame.contentWindow || e.data?.type !== "easywork:form-size") return;
+      if (e.origin !== EASYWORK_ORIGIN || e.source !== frame.contentWindow) return;
+      if (e.data?.type === "easywork:form-sent" && !told.current) {
+        told.current = true;
+        sent.current?.();
+      }
+      if (e.data?.type !== "easywork:form-size") return;
       const { height, show } = e.data as { height?: unknown; show?: unknown };
       if (typeof height === "number" && height >= 1) frame.style.height = `${Math.min(Math.ceil(height), MAX_HEIGHT)}px`;
       if (typeof show === "number" && show >= 0 && show <= MAX_HEIGHT) {

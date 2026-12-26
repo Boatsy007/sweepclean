@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+/*
+ * The quote form in Easywork, on the page that shows it – with a made-up form in its place (nothing is sent anywhere).
+ *
+ *   BASE=http://localhost:3100 PAGE=/quote node scripts/easywork-form-check.cjs
+ *
+ * 1. The page itself: the form's address is in the page, the phone and email line stands beside it.
+ * 2. generate_lead: none before sending, exactly one when the form says an enquiry was received (also when it says so
+ *    twice), none for the same words from anybody else, and only lead_type and form_location in it.
+ * 3. Phone, tablet and computer: the frame takes the form's height, no horizontal scrolling, layout shift under 0.1.
+ */
+const { chromium } = require("playwright");
+const BASE = (process.env.BASE || "http://localhost:3100").replace(/\/$/, "");
+const PAGE = process.env.PAGE || "/quote";
+const LOCATION = process.env.FORM_LOCATION || "quote_page";
+const failures = [];
+const ok = (what, pass, detail = "") => { console.log(`${pass ? "ok  " : "FAIL"} ${what}${detail ? ` (${detail})` : ""}`); if (!pass) failures.push(what); };
+
+// Stands in for the form: as tall as the real one at that width, a thank-you after the button.
+const FORM = `<!doctype html><meta charset="utf-8"><title>Made-up form</title><body style="margin:0"><main id="m"><input id="box" aria-label="Name" autocomplete="off"><button id="send" style="margin-top:300px">Send</button></main><script>
+const to = document.referrer ? new URL(document.referrer).origin : "*", m = document.getElementById("m");
+const tall = () => (innerWidth < 500 ? 1330 : 1000);
+let h = tall(); const size = (show) => { m.style.height = h + "px"; parent.postMessage(show === undefined ? { type: "easywork:form-size", height: h } : { type: "easywork:form-size", height: h, show }, to); };
+size();
+document.getElementById("send").onclick = () => { parent.postMessage({ type: "easywork:form-sent" }, to); parent.postMessage({ type: "easywork:form-sent" }, to); h = 420; size(0); };
+</script>`;
+
+(async () => {
+  const html = await (await fetch(BASE + PAGE)).text();
+  ok("phone and email stand on the page as ordinary links", /href="tel:/.test(html.slice(html.indexOf("<main"))) && /href="mailto:/.test(html.slice(html.indexOf("<main"))));
+  const browser = await chromium.launch(process.env.CHANNEL ? { channel: process.env.CHANNEL } : {});
+  await Promise.all([[390, 844], [820, 1180], [1280, 800]].map(async ([width, height]) => {
+    const page = await (await browser.newContext({ viewport: { width, height }, isMobile: width < 900, hasTouch: width < 900 })).newPage();
+    const outside = [];
+    await page.route("**/*", (r) => {
+      const u = r.request().url();
+      if (u.startsWith("https://forms.easywork.au/embed/")) return r.fulfill({ contentType: "text/html", body: FORM });
+      if (u.startsWith(BASE) || u.startsWith("data:") || u.startsWith("blob:")) return r.continue();
+      outside.push(u); return r.abort();
+    });
+    await page.addInitScript(() => {
+      window.events = []; window.gtag = (...a) => window.events.push(a); window.cls = 0;
+      new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.cls += e.value; }).observe({ type: "layout-shift", buffered: true });
+    });
+    await page.goto(BASE + PAGE, { waitUntil: "load" });
+    const el = page.locator('iframe[src^="https://forms.easywork.au/embed/"]');
+    await el.scrollIntoViewIfNeeded();
+    const form = page.frameLocator('iframe[src^="https://forms.easywork.au/embed/"]');
+    await form.locator("#send").waitFor();
+    await page.waitForTimeout(700);
+    const at = `${width}px`, want = await form.locator("#m").evaluate((m) => m.getBoundingClientRect().height);
+    const tall = (await el.boundingBox()).height;
+    ok(`${at}: one form, as tall as it says`, (await el.count()) === 1 && Math.abs(tall - want) < 2, `${tall} of ${want}`);
+    ok(`${at}: no horizontal scrolling`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    const cls = await page.evaluate(() => window.cls);
+    ok(`${at}: layout shift under 0.1`, cls < 0.1, cls.toFixed(3));
+    const leads = () => page.evaluate(() => window.events.filter((e) => e[1] === "generate_lead"));
+    await page.evaluate(() => window.postMessage({ type: "easywork:form-sent" }, "*"));
+    await form.locator("#box").fill("Made-up Name");
+    await page.waitForTimeout(200);
+    ok(`${at}: nothing counted before sending, nor for a message from anybody else`, (await leads()).length === 0);
+    await form.locator("#send").click();
+    await page.waitForTimeout(400);
+    const got = await leads();
+    ok(`${at}: counted once, with no personal details`, got.length === 1 && JSON.stringify(got[0][2]) === JSON.stringify({ lead_type: "quote", form_location: LOCATION }), JSON.stringify(got));
+    ok(`${at}: the frame shrinks to the thank-you, which is on screen`, await el.boundingBox().then((b) => b.height === 420 && b.y > -300 && b.y < height));
+    ok(`${at}: nothing else outside was asked for`, outside.length === 0, [...new Set(outside)].slice(0, 3).join(" "));
+    await page.context().close();
+  }));
+  await browser.close();
+  console.log(failures.length ? `\n${failures.length} problem(s)` : "\nAll right");
+  process.exit(failures.length ? 1 : 0);
+})();
