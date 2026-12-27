@@ -8,8 +8,8 @@ const MAX_HEIGHT = 12000;
 /**
  * An Easywork form, shown in an iframe that grows to the form's own height.
  *
- * - `src` is the address from Easywork's "Copy code" (https://forms.easywork.au/embed/…). Write it in the page
- *   (a server component), so the address is in the server HTML. Any other address leaves the box empty.
+ * - `src` is the address from Easywork's "Copy code" (https://forms.easywork.au/embed/…). It is set by the script
+ *   below, so the form needs JavaScript. Any other address leaves the box empty.
  * - `headerHeight` is the height in pixels of the website's sticky header, so a message the form scrolls to
  *   isn't hidden behind it.
  * - The form only sends its height, how far down to scroll after Next or Send, and that an enquiry was received

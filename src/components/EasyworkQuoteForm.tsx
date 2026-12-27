@@ -12,13 +12,13 @@ const HEADER_HEIGHT = 97;
  * received, never for a failed or refused one. Easywork says only that an enquiry was received, so the event has no
  * cleaning type – and nothing about the person.
  */
-export function EasyworkQuoteForm({ location }: { location: string }) {
+export function EasyworkQuoteForm({ location, onSent }: { location: string; onSent?: () => void }) {
   return (
     <EasyworkForm
       src={EASYWORK_QUOTE_FORM}
       title="Request your free quote"
       headerHeight={HEADER_HEIGHT}
-      onSent={() => track("generate_lead", { lead_type: "quote", form_location: location })}
+      onSent={() => { track("generate_lead", { lead_type: "quote", form_location: location }); onSent?.(); }}
     />
   );
 }

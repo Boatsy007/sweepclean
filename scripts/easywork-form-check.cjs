@@ -4,10 +4,12 @@
  *
  *   BASE=http://localhost:3100 PAGE=/quote node scripts/easywork-form-check.cjs
  *
- * 1. The page itself: the form's address is in the page, the phone and email line stands beside it.
+ * 1. The page itself: the phone number and email address stand beside the form as ordinary links.
  * 2. generate_lead: none before sending, exactly one when the form says an enquiry was received (also when it says so
  *    twice), none for the same words from anybody else, and only lead_type and form_location in it.
- * 3. Phone, tablet and computer: the frame takes the form's height, no horizontal scrolling, layout shift under 0.1.
+ * 3. Phone, tablet and computer: the frame takes the form's height, no horizontal scrolling, layout shift under 0.1
+ *    (the shift when the thank-you replaces the form is printed as well, not judged).
+ * 4. On /quote: the call-back form and our own form are one press away, gone after sending, and NDIS links open ours.
  */
 const { chromium } = require("playwright");
 const BASE = (process.env.BASE || "http://localhost:3100").replace(/\/$/, "");
@@ -64,6 +66,27 @@ document.getElementById("send").onclick = () => { parent.postMessage({ type: "ea
     const got = await leads();
     ok(`${at}: counted once, with no personal details`, got.length === 1 && JSON.stringify(got[0][2]) === JSON.stringify({ lead_type: "quote", form_location: LOCATION }), JSON.stringify(got));
     ok(`${at}: the frame shrinks to the thank-you, which is on screen`, await el.boundingBox().then((b) => b.height === 420 && b.y > -300 && b.y < height));
+    console.log(`     ${at}: layout shift with the thank-you ${(await page.evaluate(() => window.cls)).toFixed(3)}`);
+    if (PAGE === "/quote") {
+      const own = page.locator("#qf-firstName"), frame = page.locator("main iframe");
+      const callback = () => page.locator("h2:has-text('Request a call back')").waitFor({ timeout: 5000 }).then(() => true, () => false);
+      ok(`${at}: no second form offered after sending`, (await page.getByText("Request a quick call back").count()) + (await page.getByText("Use our simple form").count()) === 0);
+      await page.goto(BASE + PAGE, { waitUntil: "networkidle" });
+      await page.getByText("Request a quick call back").click();
+      ok(`${at}: the call-back form opens`, await callback() && (await frame.count()) === 0);
+      await page.getByText("Back to the online quote").click();
+      await page.getByText("Use our simple form").click();
+      ok(`${at}: our own form opens, with the keyboard in its first field`, (await own.count()) === 1 && (await frame.count()) === 0 && await own.evaluate((e) => e === document.activeElement));
+      await page.goto(BASE + PAGE + "?service=ndis-cleaning", { waitUntil: "networkidle" });
+      await page.locator("#qf-cleaningType").waitFor();
+      const ndis = () => page.waitForFunction(() => document.querySelector("#qf-cleaningType")?.value === "ndis_home_care", null, { timeout: 5000 }).then(() => true, () => false);
+      const before = await ndis();
+      await page.getByText("Request a quick call back").click();
+      await page.getByText("Back to the online quote").click();
+      ok(`${at}: NDIS links open our own form with it chosen, also after the call-back form`, before && await ndis());
+      await page.goto(BASE + PAGE + "?mode=callback", { waitUntil: "networkidle" });
+      ok(`${at}: ?mode=callback opens the call-back form`, await callback());
+    }
     ok(`${at}: nothing else outside was asked for`, outside.length === 0, [...new Set(outside)].slice(0, 3).join(" "));
     await page.context().close();
   }));
