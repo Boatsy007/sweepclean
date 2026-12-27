@@ -53,7 +53,6 @@ export function LeadQuoteForm({
   service,
   promiseNote = location === "homepage_hero",
   after,
-  testForm,
 }: {
   variant?: "hero" | "page";
   /** Where the form sits (sent with the enquiry as form_location). */
@@ -68,8 +67,6 @@ export function LeadQuoteForm({
   promiseNote?: boolean;
   /** Extra content at the bottom of the form (e.g. the call-back link on /quote). */
   after?: ReactNode;
-  /** The test page only: an Easywork address to try ("" for the usual one). Its enquiries are not counted. */
-  testForm?: string;
 } = {}) {
   const router = useRouter();
   const p = variant === "hero" ? "hq" : "qf";
@@ -84,7 +81,7 @@ export function LeadQuoteForm({
   const enquiryId = useRef<string | null>(null);
   const frequency = useRef<string | undefined>(undefined);
   const blurTimer = useRef<number | undefined>(undefined);
-  const easywork = variant === "hero" ? testForm || HERO_FRAME : "";
+  const easywork = variant === "hero" ? HERO_FRAME : "";
   const [own, setOwn] = useState(false); // "Use our simple form"
   const framed = !!easywork && !own;
   useEffect(() => { if (own) document.getElementById(`${p}-firstName`)?.focus(); }, [own, p]);
@@ -270,7 +267,7 @@ export function LeadQuoteForm({
               heightClass={FRAME_HEIGHT.hero}
               eager
               opening={() => openingAnswers({ cleaningType: service ? DEFAULT_LEAD_CLEANING_TYPE[service] : undefined, suburb: defaultSuburb })}
-              onSent={() => { if (testForm === undefined) track("generate_lead", { lead_type: "quote_hero", form_location: location }); }}
+              onSent={() => track("generate_lead", { lead_type: "quote_hero", form_location: location })}
               onUseOwn={() => setOwn(true)}
               below={
                 <p className="mt-2 text-center text-sm">

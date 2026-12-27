@@ -77,14 +77,12 @@ function clear() {
  * Once EASYWORK_CALLBACK_FORM has an address (src/lib/easywork.ts), the call-back card keeps its heading and
  * introduction and shows that form from Easywork in place of the fields, tick box and button.
  */
-export function QuoteForm({ initialMode = "quote", onBackToQuote, website, testForm }: {
+export function QuoteForm({ initialMode = "quote", onBackToQuote, website }: {
   initialMode?: "quote" | "callback";
   /** /quote: "Back to the online quote" returns to the quote form. */
   onBackToQuote?: () => void;
   /** The visitor is on the website's own forms (NDIS link, "Use our simple form"): no Easywork call-back form. */
   website?: boolean;
-  /** The test page only: an Easywork address to try ("" for the usual one). Its enquiries are not counted. */
-  testForm?: string;
 } = {}) {
   const router = useRouter();
   const params = useSearchParams();
@@ -136,7 +134,7 @@ export function QuoteForm({ initialMode = "quote", onBackToQuote, website, testF
 
   const ct = useMemo(() => cleaningTypeBy(data.cleaningType), [data.cleaningType]);
   const isCallback = data.kind === "callback";
-  const easywork = testForm || CALLBACK_FRAME;
+  const easywork = CALLBACK_FRAME;
   const [own, setOwn] = useState(false); // "Use our simple form"
   // NDIS enquiries stay on the website's own forms.
   const framed = isCallback && initialMode === "callback" && !!easywork && !own && !website && params.get("service") !== "ndis-cleaning";
@@ -355,7 +353,7 @@ export function QuoteForm({ initialMode = "quote", onBackToQuote, website, testF
                 title="Request a call back"
                 heightClass={FRAME_HEIGHT.callback}
                 opening={() => openingAnswers({ suburb: params.get("suburb") ?? undefined })}
-                onSent={() => { if (testForm === undefined) track("generate_lead", { lead_type: "callback" }); }}
+                onSent={() => track("generate_lead", { lead_type: "callback" })}
                 onUseOwn={() => setOwn(true)}
               />
             ) : undefined}

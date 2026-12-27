@@ -4,7 +4,7 @@
  *
  *   BASE=http://localhost:3100 PAGE=/quote node scripts/easywork-form-check.cjs
  *
- * Once the hero and call-back forms have addresses (src/lib/easywork.ts), also run it with PAGE=/ , PAGE=/contact and
+ * Also run it with PAGE=/ , PAGE=/contact and
  * a suburb page (PAGE=/areas/gold-coast/helensvale).
  *
  * 1. The page itself: the phone number and email address stand beside the form as ordinary links.
