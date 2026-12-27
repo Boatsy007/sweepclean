@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { site, telHref } from "@/lib/site";
+import { FRAME_HEIGHT, type FormKind } from "@/lib/easywork";
 import { EasyworkForm } from "./EasyworkForm";
 
 /** The sticky header at its tallest (src/components/Header.tsx), as in EasyworkQuoteForm. */
@@ -14,11 +15,12 @@ const SILENT_MS = 8000;
  * padding allows. Nothing is added to what the visitor reads unless the form stays silent: then "Can't see the
  * form?" appears below it, and goes again if the form turns up after all.
  */
-export function EasyworkCardForm({ src, title, heightClass, eager, opening, onSent, onUseOwn, below }: {
+export function EasyworkCardForm({ src, title, form, eager, first, opening, onSent, onUseOwn, below }: {
   src: string;
   title: string;
-  /** Room kept until the form says its height (FRAME_HEIGHT in src/lib/easywork.ts). */
-  heightClass: string;
+  /** Which form it is: the room kept (FRAME_HEIGHT in src/lib/easywork.ts) and the outline shown until it is there. */
+  form: FormKind;
+  first?: string;
   eager?: boolean;
   opening: () => string;
   onSent: () => void;
@@ -42,7 +44,7 @@ export function EasyworkCardForm({ src, title, heightClass, eager, opening, onSe
   return (
     <div ref={box} className="@container">
       <noscript>
-        <style>{".easywork-frame{display:none}"}</style>
+        <style>{".easywork-frame,.easywork-outline{display:none}"}</style>
         <p className="text-center text-sm">
           This form needs JavaScript. Please call <a href={telHref(site.phone!)} className={link}>{site.phone}</a> or email <a href={`mailto:${site.email}`} className={link}>{site.email}</a>.
         </p>
@@ -52,7 +54,9 @@ export function EasyworkCardForm({ src, title, heightClass, eager, opening, onSe
         title={title}
         headerHeight={HEADER_HEIGHT}
         eager={eager}
-        className={`easywork-frame ${heightClass}`}
+        className={`easywork-frame ${FRAME_HEIGHT[form]}`}
+        outline={form}
+        first={first}
         opening={opening}
         onHeard={() => setHeard(true)}
         onSent={onSent}

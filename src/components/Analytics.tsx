@@ -15,6 +15,8 @@ import { AnalyticsListeners } from "./AnalyticsListeners";
  *   for local verification builds only – never set it in Vercel.
  * - Speed: gtm.js is fetched on the visitor's first interaction (tap, key, scroll) or once the page has
  *   loaded and the browser is idle – whichever comes first – so it stays out of LCP and start-up.
+ *   A page's "load" also waits for a form from Easywork in it (src/components/EasyworkForm.tsx), which can be slow:
+ *   on those pages the tag waits a second at most, so that a short visit is still counted.
  * - Early events: this container ignores gtag('event') calls queued before it has initialised, so
  *   track() (src/lib/analytics.ts) holds events in window.__sweptTag.queue, stamped with the page they
  *   happened on, and they're sent exactly once when gtm.js has loaded.
@@ -40,7 +42,10 @@ function load(){
 }
 triggers.forEach(function(t){ addEventListener(t, load, { capture: true, passive: true, once: true }); });
 function idle(){ if (window.requestIdleCallback) requestIdleCallback(load, { timeout: 3000 }); else setTimeout(load, 1); }
-if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+if (document.readyState === 'complete') idle(); else {
+  addEventListener('load', idle, { once: true });
+  if (document.querySelector('iframe[src^="https://forms.easywork.au/"]')) setTimeout(idle, 1000);
+}
 })();`;
   return (
     <>
