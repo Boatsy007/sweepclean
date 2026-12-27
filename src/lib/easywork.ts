@@ -5,8 +5,11 @@ import { DEFAULT_LEAD_CLEANING_TYPE, leadCleaningTypeBy } from "./quote";
  * visitor's browser loads them) and only our own website may show them in a page. If a link is ever reset in
  * Easywork, put the new address here. While an address is empty, the page shows the website's own form.
  */
-/** "Customer enquiry", on /quote. */
-export const EASYWORK_QUOTE_FORM = "https://forms.easywork.au/embed/vC6KumH6Hfa4NGVgKoc_Mg";
+/**
+ * "Customer enquiry, new layout", on /quote. The one before it, "Customer enquiry", stays open in Easywork as a way back:
+ * https://forms.easywork.au/embed/vC6KumH6Hfa4NGVgKoc_Mg
+ */
+export const EASYWORK_QUOTE_FORM = "https://forms.easywork.au/embed/1PEmLlqCDEdcCmlcRIZF1A";
 /** The compact quote form in the homepage and suburb page hero cards. */
 export const EASYWORK_HERO_FORM: string = "https://forms.easywork.au/embed/eBx4A2JHxlhp20p4OywDwg";
 /** "Request a call back", on /contact and /quote. */
