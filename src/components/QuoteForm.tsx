@@ -24,6 +24,8 @@ import {
 import { postcodeInArea } from "@/lib/areas";
 import { site, telHref } from "@/lib/site";
 import { getAttribution, track } from "@/lib/analytics";
+import { CALLBACK_FRAME, FRAME_HEIGHT, openingAnswers } from "@/lib/easywork";
+import { EasyworkCardForm } from "./EasyworkCardForm";
 import { Icon } from "./Icon";
 
 /** Form state. `suburb` holds what the customer typed ("Robina", "4226" or "Robina 4226"). */
@@ -71,8 +73,19 @@ function clear() {
  * The central quote form (/quote, and the call-back form on /contact).
  * Residential and Commercial tabs switch in place (no reload, no URL change); each is a short
  * four-step form. Every quote goes to /api/quote → email + Make.com webhook → BookingKoala lead.
+ *
+ * Once EASYWORK_CALLBACK_FORM has an address (src/lib/easywork.ts), the call-back card keeps its heading and
+ * introduction and shows that form from Easywork in place of the fields, tick box and button.
  */
-export function QuoteForm({ initialMode = "quote", onBackToQuote }: { initialMode?: "quote" | "callback"; /** /quote: "Back to the online quote" returns to the quote form. */ onBackToQuote?: () => void } = {}) {
+export function QuoteForm({ initialMode = "quote", onBackToQuote, website, testForm }: {
+  initialMode?: "quote" | "callback";
+  /** /quote: "Back to the online quote" returns to the quote form. */
+  onBackToQuote?: () => void;
+  /** The visitor is on the website's own forms (NDIS link, "Use our simple form"): no Easywork call-back form. */
+  website?: boolean;
+  /** The test page only: an Easywork address to try ("" for the usual one). Its enquiries are not counted. */
+  testForm?: string;
+} = {}) {
   const router = useRouter();
   const params = useSearchParams();
   // Start in the requested mode so the first render already has the right layout (no shift).
@@ -123,6 +136,11 @@ export function QuoteForm({ initialMode = "quote", onBackToQuote }: { initialMod
 
   const ct = useMemo(() => cleaningTypeBy(data.cleaningType), [data.cleaningType]);
   const isCallback = data.kind === "callback";
+  const easywork = testForm || CALLBACK_FRAME;
+  const [own, setOwn] = useState(false); // "Use our simple form"
+  // NDIS enquiries stay on the website's own forms.
+  const framed = isCallback && initialMode === "callback" && !!easywork && !own && !website && params.get("service") !== "ndis-cleaning";
+  useEffect(() => { if (own) document.getElementById("name")?.focus(); }, [own]);
   const commercial = data.customerType === "commercial";
   const steps = STEPS[data.customerType];
   const place = splitSuburbPostcode(data.suburb);
@@ -273,9 +291,11 @@ export function QuoteForm({ initialMode = "quote", onBackToQuote }: { initialMod
   return (
     <form onSubmit={submit} noValidate className="card overflow-hidden" aria-describedby="form-help">
       {/* Honeypot – hidden from people, tempting to bots */}
-      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label>Website<input tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} name="website" /></label>
-      </div>
+      {!framed && (
+        <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+          <label>Website<input tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} name="website" /></label>
+        </div>
+      )}
 
       {!isCallback && (
         <>
@@ -326,7 +346,20 @@ export function QuoteForm({ initialMode = "quote", onBackToQuote }: { initialMod
         )}
 
         {isCallback ? (
-          <CallbackFields data={data} set={set} errors={errors} headingRef={headingRef} onBack={onBackToQuote ?? (() => { set("kind", "quote"); go(0); })} />
+          <CallbackFields
+            data={data} set={set} errors={errors} headingRef={headingRef}
+            onBack={onBackToQuote ?? (() => { set("kind", "quote"); go(0); })}
+            frame={framed ? (
+              <EasyworkCardForm
+                src={easywork}
+                title="Request a call back"
+                heightClass={FRAME_HEIGHT.callback}
+                opening={() => openingAnswers({ suburb: params.get("suburb") ?? undefined })}
+                onSent={() => { if (testForm === undefined) track("generate_lead", { lead_type: "callback" }); }}
+                onUseOwn={() => setOwn(true)}
+              />
+            ) : undefined}
+          />
         ) : (
           <>
             {step === 0 && (
@@ -435,7 +468,7 @@ export function QuoteForm({ initialMode = "quote", onBackToQuote }: { initialMod
           </p>
         )}
 
-        <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {!framed && <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
           {!isCallback && step > 0 ? (
             <button type="button" onClick={() => go(step - 1)} className="btn !px-4 text-slate hover:text-violet">← Back</button>
           ) : <span />}
@@ -448,7 +481,7 @@ export function QuoteForm({ initialMode = "quote", onBackToQuote }: { initialMod
               {status === "sending" ? "Sending…" : isCallback ? "Request a call back" : "Request My Free Quote"} <Icon name="arrow" className="size-4" />
             </button>
           )}
-        </div>
+        </div>}
         {!isCallback && <p className="mt-5 text-center text-sm text-slate sm:text-right">No obligation. Personalised quotes. Clear upfront pricing.</p>}
       </div>
     </form>
@@ -522,11 +555,12 @@ export function Consent({ checked, onChange, error }: { checked: boolean; onChan
   );
 }
 
-function CallbackFields({ data, set, errors, headingRef, onBack }: { data: Data; set: <K extends keyof Data>(k: K, v: Data[K]) => void; errors: Errors; headingRef: React.RefObject<HTMLHeadingElement | null>; onBack: () => void }) {
+function CallbackFields({ data, set, errors, headingRef, onBack, frame }: { data: Data; set: <K extends keyof Data>(k: K, v: Data[K]) => void; errors: Errors; headingRef: React.RefObject<HTMLHeadingElement | null>; onBack: () => void; /** The Easywork form, in place of the fields. */ frame?: React.ReactNode }) {
   return (
     <div>
       <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">Request a call back</h2>
       <p className="mt-2">Leave your number and we&apos;ll call you to talk through your clean. {site.responseStatement}</p>
+      {frame ? <div className="mt-6">{frame}</div> : <>
       <div className="mt-6 grid gap-5 sm:grid-cols-2">
         <TextField id="name" label="Your name" autoComplete="name" value={data.name} onChange={(v) => set("name", v)} error={errors.name} required />
         <TextField id="phone" label="Mobile" type="tel" inputMode="tel" autoComplete="tel" value={data.phone} onChange={(v) => set("phone", v)} error={errors.phone} required />
@@ -536,6 +570,7 @@ function CallbackFields({ data, set, errors, headingRef, onBack }: { data: Data;
       </div>
       <Pills label="Best time to call" name="timePref" options={TIME_OPTIONS} value={data.timePref} onChange={(v) => set("timePref", v)} compact optional />
       <Consent checked={!!data.consent} onChange={(v) => set("consent", v)} error={errors.consent} />
+      </>}
       <p className="mt-6 text-sm"><button type="button" onClick={onBack} className="font-semibold text-violet underline underline-offset-4">← Back to the online quote</button></p>
     </div>
   );

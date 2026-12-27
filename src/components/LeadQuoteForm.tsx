@@ -8,6 +8,8 @@ import { postcodeInArea } from "@/lib/areas";
 import { site, telHref, trustLabel } from "@/lib/site";
 import { getAttribution, track } from "@/lib/analytics";
 import { photos } from "@/lib/photos";
+import { FRAME_HEIGHT, HERO_FRAME, openingAnswers } from "@/lib/easywork";
+import { EasyworkCardForm } from "./EasyworkCardForm";
 import { Icon } from "./Icon";
 
 type Data = Pick<Partial<QuoteRequest>, "firstName" | "lastName" | "cleaningType" | "suburb" | "phone" | "email" | "consent">;
@@ -38,6 +40,9 @@ function firstConfirmation(id: string) {
  * Hero card (variant "hero"): homepage and every suburb page. Plain card (variant "page"): /quote.
  * Posts to /api/quote → Resend email to the business inbox + Make.com webhook → BookingKoala lead.
  * Swept phones the customer, then books the clean in BookingKoala – nothing is booked here.
+ *
+ * Once EASYWORK_HERO_FORM has an address (src/lib/easywork.ts), the hero card keeps its photo, title and trust lines
+ * and shows that form from Easywork in place of the fields, tick box and button.
  */
 export function LeadQuoteForm({
   variant = "page",
@@ -47,6 +52,7 @@ export function LeadQuoteForm({
   service,
   promiseNote = location === "homepage_hero",
   after,
+  testForm,
 }: {
   variant?: "hero" | "page";
   /** Where the form sits (sent with the enquiry as form_location). */
@@ -61,6 +67,8 @@ export function LeadQuoteForm({
   promiseNote?: boolean;
   /** Extra content at the bottom of the form (e.g. the call-back link on /quote). */
   after?: ReactNode;
+  /** The test page only: an Easywork address to try ("" for the usual one). Its enquiries are not counted. */
+  testForm?: string;
 } = {}) {
   const router = useRouter();
   const p = variant === "hero" ? "hq" : "qf";
@@ -75,6 +83,10 @@ export function LeadQuoteForm({
   const enquiryId = useRef<string | null>(null);
   const frequency = useRef<string | undefined>(undefined);
   const blurTimer = useRef<number | undefined>(undefined);
+  const easywork = variant === "hero" ? testForm || HERO_FRAME : "";
+  const [own, setOwn] = useState(false); // "Use our simple form"
+  const framed = !!easywork && !own;
+  useEffect(() => { if (own) document.getElementById(`${p}-firstName`)?.focus(); }, [own, p]);
 
   // /quote links preselect the cleaning type (?service=…, ?type=commercial) and can carry the
   // suburb and, from the regular cleaning frequency cards, the frequency (sent with the enquiry).
@@ -238,7 +250,7 @@ export function LeadQuoteForm({
     // The original homepage hero card: photo (phones), title and trust line, then the six fields.
     return (
       <form id="quote" onSubmit={submit} noValidate className="relative scroll-mt-24 overflow-hidden rounded-[1.75rem] bg-white p-5 text-slate shadow-[0_30px_60px_-20px_rgb(6_27_73/0.39)] sm:p-8" aria-labelledby="hq-title">
-        {honeypot}
+        {!framed && honeypot}
         {/* Mobile: a real person front and centre, right where people enquire */}
         <div className="relative -mx-5 -mt-5 mb-4 aspect-[16/10] overflow-hidden lg:hidden">
           <Image src={photos.quoteCleaner.src} alt={photos.quoteCleaner.alt} fill sizes="(min-width: 640px) 600px, 100vw" quality={70} placeholder="blur" className="object-cover object-[50%_20%]" />
@@ -249,8 +261,20 @@ export function LeadQuoteForm({
           {trustLabel() && <span className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-navy"><Icon name="shield" className="size-4 shrink-0 text-violet" />{trustLabel()}</span>}
         </p>
         <p className="mx-auto mt-1 max-w-[24rem] text-center text-sm"><Icon name="clock" className="mr-1 inline size-4 -translate-y-px text-violet" />{site.responseStatement}</p>
-        <div className="mt-5">{fields}</div>
-        {rest}
+        <div className="mt-5">
+          {framed ? (
+            <EasyworkCardForm
+              src={easywork}
+              title={title}
+              heightClass={FRAME_HEIGHT.hero}
+              eager
+              opening={() => openingAnswers({ cleaningType: service ? DEFAULT_LEAD_CLEANING_TYPE[service] : undefined, suburb: defaultSuburb })}
+              onSent={() => { if (testForm === undefined) track("generate_lead", { lead_type: "quote_hero", form_location: location }); }}
+              onUseOwn={() => setOwn(true)}
+            />
+          ) : fields}
+        </div>
+        {!framed && rest}
         {promiseNote && (
           <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-sm font-medium text-navy">
             <Icon name="shieldSparkle" className="size-4 shrink-0 text-violet" />

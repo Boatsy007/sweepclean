@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 /*
- * The quote form in Easywork, on the page that shows it – with a made-up form in its place (nothing is sent anywhere).
+ * A form in Easywork, on a page that shows it – with a made-up form in its place (nothing is sent anywhere).
  *
  *   BASE=http://localhost:3100 PAGE=/quote node scripts/easywork-form-check.cjs
+ *
+ * Once the hero and call-back forms have addresses (src/lib/easywork.ts), also run it with PAGE=/ , PAGE=/contact and
+ * a suburb page (PAGE=/areas/gold-coast/helensvale).
  *
  * 1. The page itself: the phone number and email address stand beside the form as ordinary links.
  * 2. generate_lead: none before sending, exactly one when the form says an enquiry was received (also when it says so
@@ -14,14 +17,19 @@
 const { chromium } = require("playwright");
 const BASE = (process.env.BASE || "http://localhost:3100").replace(/\/$/, "");
 const PAGE = process.env.PAGE || "/quote";
-const LOCATION = process.env.FORM_LOCATION || "quote_page";
+// The one event each page's form must send: the same values as the website's own form it stands in for.
+const LEAD = PAGE === "/contact" ? { lead_type: "callback" }
+  : PAGE === "/" ? { lead_type: "quote_hero", form_location: "homepage_hero" }
+  : PAGE.startsWith("/areas/") ? { lead_type: "quote_hero", form_location: "suburb_hero" }
+  : { lead_type: "quote", form_location: "quote_page" };
 const failures = [];
 const ok = (what, pass, detail = "") => { console.log(`${pass ? "ok  " : "FAIL"} ${what}${detail ? ` (${detail})` : ""}`); if (!pass) failures.push(what); };
 
 // Stands in for the form: as tall as the real one at that width, a thank-you after the button.
 const FORM = `<!doctype html><meta charset="utf-8"><title>Made-up form</title><body style="margin:0"><main id="m"><input id="box" aria-label="Name" autocomplete="off"><button id="send" style="margin-top:300px">Send</button></main><script>
 const to = document.referrer ? new URL(document.referrer).origin : "*", m = document.getElementById("m");
-const tall = () => (innerWidth < 500 ? 1330 : 1000);
+// On /quote as tall as the real form; in a card, as tall as the room the page keeps for it.
+const room = innerHeight, tall = () => (CARD ? room : innerWidth < 500 ? 1330 : 1000);
 let h = tall(); const size = (show) => { m.style.height = h + "px"; parent.postMessage(show === undefined ? { type: "easywork:form-size", height: h } : { type: "easywork:form-size", height: h, show }, to); };
 size();
 document.getElementById("send").onclick = () => { parent.postMessage({ type: "easywork:form-sent" }, to); parent.postMessage({ type: "easywork:form-sent" }, to); h = 420; size(0); };
@@ -36,7 +44,7 @@ document.getElementById("send").onclick = () => { parent.postMessage({ type: "ea
     const outside = [];
     await page.route("**/*", (r) => {
       const u = r.request().url();
-      if (u.startsWith("https://forms.easywork.au/embed/")) return r.fulfill({ contentType: "text/html", body: FORM });
+      if (u.startsWith("https://forms.easywork.au/embed/")) return r.fulfill({ contentType: "text/html", body: FORM.replace("CARD", String(PAGE !== "/quote")) });
       if (u.startsWith(BASE) || u.startsWith("data:") || u.startsWith("blob:")) return r.continue();
       outside.push(u); return r.abort();
     });
@@ -64,7 +72,7 @@ document.getElementById("send").onclick = () => { parent.postMessage({ type: "ea
     await form.locator("#send").click();
     await page.waitForTimeout(400);
     const got = await leads();
-    ok(`${at}: counted once, with no personal details`, got.length === 1 && JSON.stringify(got[0][2]) === JSON.stringify({ lead_type: "quote", form_location: LOCATION }), JSON.stringify(got));
+    ok(`${at}: counted once, with no personal details`, got.length === 1 && JSON.stringify(got[0][2]) === JSON.stringify(LEAD), JSON.stringify(got));
     ok(`${at}: the frame shrinks to the thank-you, which is on screen`, await el.boundingBox().then((b) => b.height === 420 && b.y > -300 && b.y < height));
     console.log(`     ${at}: layout shift with the thank-you ${(await page.evaluate(() => window.cls)).toFixed(3)}`);
     if (PAGE === "/quote") {
@@ -72,8 +80,11 @@ document.getElementById("send").onclick = () => { parent.postMessage({ type: "ea
       const callback = () => page.locator("h2:has-text('Request a call back')").waitFor({ timeout: 5000 }).then(() => true, () => false);
       ok(`${at}: no second form offered after sending`, (await page.getByText("Request a quick call back").count()) + (await page.getByText("Use our simple form").count()) === 0);
       await page.goto(BASE + PAGE, { waitUntil: "networkidle" });
+      // Scrolled there first and left to settle: a click straight after a scroll can land in the frame's old place.
+      await page.getByText("Request a quick call back").scrollIntoViewIfNeeded();
+      await page.waitForTimeout(600);
       await page.getByText("Request a quick call back").click();
-      ok(`${at}: the call-back form opens`, await callback() && (await frame.count()) === 0);
+      ok(`${at}: the call-back form opens`, await callback() && (await page.locator('main iframe[title="Request your free quote"]').count()) === 0);
       await page.getByText("Back to the online quote").click();
       await page.getByText("Use our simple form").click();
       ok(`${at}: our own form opens, with the keyboard in its first field`, (await own.count()) === 1 && (await frame.count()) === 0 && await own.evaluate((e) => e === document.activeElement));

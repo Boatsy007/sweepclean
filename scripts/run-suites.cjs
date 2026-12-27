@@ -8,6 +8,8 @@
  *
  * The suites test our own quote form on /quote, so they need that build (it is also the way back from the form in
  * Easywork). With the ordinary build, run scripts/easywork-form-check.cjs and scripts/seo-check.cjs.
+ * Once the hero and call-back forms have addresses (src/lib/easywork.ts), the build for these suites also needs
+ * NEXT_PUBLIC_HERO_FORM=website NEXT_PUBLIC_CALLBACK_FORM=website.
  */
 const { spawn, spawnSync } = require("child_process");
 const path = require("path");
