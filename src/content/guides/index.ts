@@ -15,6 +15,7 @@ import { guide as bondCleanTime } from "./how-long-does-a-professional-bond-clea
 import { guide as howOftenClean } from "./how-often-should-you-get-your-house-professionally-cleaned";
 import { guide as reliableCleanerGC } from "./how-to-find-a-reliable-house-cleaner-gold-coast";
 import { guide as showerScreen } from "./how-to-clean-a-shower-screen";
+import { guide as cleanOven } from "./how-to-clean-an-oven";
 
 /*
  * Published Cleaning Guides.
@@ -25,4 +26,4 @@ import { guide as showerScreen } from "./how-to-clean-a-shower-screen";
  * Full instructions: docs/CLEANING-GUIDES.md
  */
 
-export const guideList: Guide[] = [brisbaneCleaningCost, goldCoastCleaningPrices, tweedCleaningPrices, loganCleaningCost, bondBrisbane, bondLogan, bondGoldCoast, bondTweed, emergencyCleaning, hiringQuestions, avoidScams, inspectionCleaning, bondCleanTime, howOftenClean, reliableCleanerGC, showerScreen];
+export const guideList: Guide[] = [brisbaneCleaningCost, goldCoastCleaningPrices, tweedCleaningPrices, loganCleaningCost, bondBrisbane, bondLogan, bondGoldCoast, bondTweed, emergencyCleaning, hiringQuestions, avoidScams, inspectionCleaning, bondCleanTime, howOftenClean, reliableCleanerGC, showerScreen, cleanOven];
