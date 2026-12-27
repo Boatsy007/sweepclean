@@ -12,6 +12,7 @@
  *    twice), none for the same words from anybody else, and only lead_type and form_location in it.
  * 3. Phone, tablet and computer: the frame takes the form's height, no horizontal scrolling, layout shift under 0.1
  *    (the shift when the thank-you replaces the form is printed as well, not judged).
+ *    The form is loaded once, and the outline shown until then is gone.
  * 4. On the homepage and suburb pages: the NDIS line under the form leads to our own form with NDIS chosen, and that
  *    form sends to /api/quote as it did (the request is answered here, nothing is sent).
  * 5. On /quote: the call-back form and our own form are one press away, gone after sending, and NDIS links open ours.
@@ -29,12 +30,15 @@ const ok = (what, pass, detail = "") => { console.log(`${pass ? "ok  " : "FAIL"}
 
 // Stands in for the form: as tall as the real one at that width, a thank-you after the button.
 const FORM = `<!doctype html><meta charset="utf-8"><title>Made-up form</title><body style="margin:0"><main id="m"><input id="box" aria-label="Name" autocomplete="off"><button id="send" style="margin-top:300px">Send</button></main><script>
+// Asked for while the page is still being read, a frame can have no size yet: it starts once it has one.
+(function start() { if (!innerHeight) return setTimeout(start, 10);
 const to = document.referrer ? new URL(document.referrer).origin : "*", m = document.getElementById("m");
 // On /quote as tall as the real form; in a card, as tall as the room the page keeps for it.
 const room = innerHeight, tall = () => (CARD ? room : innerWidth < 500 ? 1330 : 1000);
 let h = tall(); const size = (show) => { m.style.height = h + "px"; parent.postMessage(show === undefined ? { type: "easywork:form-size", height: h } : { type: "easywork:form-size", height: h, show }, to); };
 size();
 document.getElementById("send").onclick = () => { parent.postMessage({ type: "easywork:form-sent" }, to); parent.postMessage({ type: "easywork:form-sent" }, to); h = 420; size(0); };
+})();
 </script>`;
 
 (async () => {
@@ -43,9 +47,10 @@ document.getElementById("send").onclick = () => { parent.postMessage({ type: "ea
   const browser = await chromium.launch(process.env.CHANNEL ? { channel: process.env.CHANNEL } : {});
   await Promise.all([[390, 844], [820, 1180], [1280, 800]].map(async ([width, height]) => {
     const page = await (await browser.newContext({ viewport: { width, height }, isMobile: width < 900, hasTouch: width < 900 })).newPage();
-    const outside = [];
+    const outside = []; let asked = 0;
     await page.route("**/*", (r) => {
       const u = r.request().url();
+      if (u.startsWith("https://forms.easywork.au/embed/")) asked++;
       if (u.startsWith("https://forms.easywork.au/embed/")) return r.fulfill({ contentType: "text/html", body: FORM.replace("CARD", String(PAGE !== "/quote")) });
       if (u.startsWith(BASE) || u.startsWith("data:") || u.startsWith("blob:")) return r.continue();
       outside.push(u); return r.abort();
@@ -58,6 +63,9 @@ document.getElementById("send").onclick = () => { parent.postMessage({ type: "ea
     const el = page.locator('iframe[src^="https://forms.easywork.au/embed/"]');
     await el.scrollIntoViewIfNeeded();
     const form = page.frameLocator('iframe[src^="https://forms.easywork.au/embed/"]');
+    await page.locator("[data-outline]").waitFor({ state: "detached", timeout: 5000 }).catch(() => {});
+    ok(`${width}px: the outline behind the form is gone once the form is there`, (await page.locator("[data-outline]").count()) === 0);
+    ok(`${width}px: the form is asked for once`, asked === 1, String(asked));
     await form.locator("#send").waitFor();
     await page.waitForTimeout(700);
     const at = `${width}px`, want = await form.locator("#m").evaluate((m) => m.getBoundingClientRect().height);
@@ -122,6 +130,22 @@ document.getElementById("send").onclick = () => { parent.postMessage({ type: "ea
     ok(`${at}: nothing else outside was asked for`, outside.length === 0, [...new Set(outside)].slice(0, 3).join(" "));
     await page.context().close();
   }));
+  // A visitor quicker than the page's own scripts: what the form says before they run is still counted, once.
+  if (PAGE !== "/contact") {
+    const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+    await page.route("**/*", async (r) => {
+      const u = r.request().url();
+      if (u.startsWith("https://forms.easywork.au/embed/")) return r.fulfill({ contentType: "text/html", body: FORM.replace("CARD", "true").replace("})();\n</script>", 'document.getElementById("send").click(); })();\n</script>') });
+      if (!u.startsWith(BASE)) return r.abort();
+      if (u.includes("/_next/static/chunks/")) await new Promise((done) => setTimeout(done, 1500));
+      return r.continue();
+    });
+    await page.addInitScript(() => { window.events = []; window.gtag = (...a) => window.events.push(a); window.said = 0; addEventListener("message", (e) => { if (e.data?.type === "easywork:form-sent" && !window.said) window.said = performance.now(); }); });
+    await page.goto(BASE + PAGE, { waitUntil: "load" });
+    await page.waitForTimeout(1500);
+    const [said, started, got] = await page.evaluate(() => [window.said, performance.getEntriesByType("resource").filter((e) => e.name.includes("/chunks/")).reduce((m, e) => Math.max(m, e.responseEnd), 0), window.events.filter((e) => e[1] === "generate_lead").length]);
+    ok("an enquiry sent before the page's scripts have started is counted once", said > 0 && said < started && got === 1, `said at ${Math.round(said)}, scripts at ${Math.round(started)}, counted ${got}`);
+  }
   await browser.close();
   console.log(failures.length ? `\n${failures.length} problem(s)` : "\nAll right");
   process.exit(failures.length ? 1 : 0);

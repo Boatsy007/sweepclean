@@ -8,7 +8,7 @@ import { postcodeInArea } from "@/lib/areas";
 import { site, telHref, trustLabel } from "@/lib/site";
 import { getAttribution, track } from "@/lib/analytics";
 import { photos } from "@/lib/photos";
-import { FRAME_HEIGHT, HERO_FRAME, openingAnswers } from "@/lib/easywork";
+import { HERO_FRAME, openingAnswers } from "@/lib/easywork";
 import { EasyworkCardForm } from "./EasyworkCardForm";
 import { Icon } from "./Icon";
 
@@ -84,6 +84,7 @@ export function LeadQuoteForm({
   const easywork = variant === "hero" ? HERO_FRAME : "";
   const [own, setOwn] = useState(false); // "Use our simple form"
   const framed = !!easywork && !own;
+  const opening = openingAnswers({ cleaningType: service ? DEFAULT_LEAD_CLEANING_TYPE[service] : undefined, suburb: defaultSuburb });
   useEffect(() => { if (own) document.getElementById(`${p}-firstName`)?.focus(); }, [own, p]);
 
   // /quote links preselect the cleaning type (?service=…, ?type=commercial) and can carry the
@@ -264,9 +265,10 @@ export function LeadQuoteForm({
             <EasyworkCardForm
               src={easywork}
               title={title}
-              heightClass={FRAME_HEIGHT.hero}
+              form="hero"
               eager
-              opening={() => openingAnswers({ cleaningType: service ? DEFAULT_LEAD_CLEANING_TYPE[service] : undefined, suburb: defaultSuburb })}
+              first={opening}
+              opening={() => opening}
               onSent={() => track("generate_lead", { lead_type: "quote_hero", form_location: location })}
               onUseOwn={() => setOwn(true)}
               below={

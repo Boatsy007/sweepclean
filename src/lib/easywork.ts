@@ -27,9 +27,11 @@ export const CALLBACK_FRAME = process.env.NEXT_PUBLIC_CALLBACK_FORM === "website
  * forms by the width of the frame itself (its box is the container), measured with a mouse on 27 December 2026.
  * With a finger they are up to 34px taller. After a change to a form's questions, words or sizes, measure again.
  */
-export const FRAME_HEIGHT = {
+export type FormKind = "hero" | "callback" | "quote";
+export const FRAME_HEIGHT: Record<FormKind, string> = {
   hero: "h-[585px] @min-[280px]:h-[569px] @min-[352px]:h-[412px] @min-[370px]:h-[387px] @min-[415px]:h-[371px] @min-[480px]:h-[356px]",
   callback: "h-[614px] @min-[300px]:h-[562px] @min-[340px]:h-[546px] @min-[362px]:h-[444px] @min-[440px]:h-[428px] @min-[740px]:h-[412px]",
+  quote: "h-[1167px] @min-[328px]:h-[1123px] @min-[350px]:h-[1071px] @min-[380px]:h-[1054px] @min-[420px]:h-[833px] @min-[460px]:h-[817px] @min-[500px]:h-[799px] @min-[540px]:h-[770px] @min-[600px]:h-[750px]",
 };
 
 /** An option's name as Easywork reads it: lower case, everything else to single hyphens. */

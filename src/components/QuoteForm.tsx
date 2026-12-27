@@ -24,7 +24,7 @@ import {
 import { postcodeInArea } from "@/lib/areas";
 import { site, telHref } from "@/lib/site";
 import { getAttribution, track } from "@/lib/analytics";
-import { CALLBACK_FRAME, FRAME_HEIGHT, openingAnswers } from "@/lib/easywork";
+import { CALLBACK_FRAME, openingAnswers } from "@/lib/easywork";
 import { EasyworkCardForm } from "./EasyworkCardForm";
 import { Icon } from "./Icon";
 
@@ -352,7 +352,7 @@ export function QuoteForm({ initialMode = "quote", onBackToQuote, website }: {
               <EasyworkCardForm
                 src={easywork}
                 title="Request a call back"
-                heightClass={FRAME_HEIGHT.callback}
+                form="callback"
                 opening={() => openingAnswers({ suburb: params.get("suburb") ?? undefined })}
                 onSent={() => { track("generate_lead", { lead_type: "callback" }); setSent(true); }}
                 onUseOwn={() => setOwn(true)}
