@@ -31,6 +31,8 @@
 
 **The quote form on `/quote` is Swept's form in Easywork** (December 2026, `src/components/EasyworkQuoteForm.tsx`). It sends `generate_lead` once for each enquiry Easywork has received, with `lead_type: quote` and `form_location: quote_page` only: Easywork tells the website that an enquiry was received and nothing else, so these events have no `cleaning_type`, `service`, `customer_type`, `frequency` or `in_area`, and there is no thank-you page visit. `quote_start` and the other form steps are not sent for it. Checked by `scripts/easywork-form-check.cjs`.
 
+**The hero cards and the call-back form are Swept's forms in Easywork too** (`src/lib/easywork.ts`; the way back to the website's own forms is described there). Their `generate_lead` carries `lead_type: quote_hero` with `form_location: homepage_hero` or `suburb_hero`, or `lead_type: callback`, and nothing else: no `cleaning_type`, `customer_type`, `service`, `frequency`, `recurring` or `in_area`, no `quote_start`, `quote_step_error` or `quote_submit_error`, and no thank-you page visit. `callback_mode` is unchanged. The enquiry also no longer passes through `/api/quote`, so no `attribution` (ad click ID, UTM tags) reaches the webhook.
+
 **Retired (quote-only change, November 2026):** `booking_request` and `booking_cta_click` are no longer sent – nothing is booked or priced on the website, and every booking button became "Get a free quote". Their history stays in GA4. A browser tab left open on the old booking page could still send one `booking_request` from its old code; the new site never sends `booking_request` and `generate_lead` for the same enquiry.
 
 The GA4 enhanced measurement built into the container also sends `page_view`, `scroll`, `form_start`/`form_submit` (when a form is interacted with or submitted), outbound clicks, file downloads and video events. Use `generate_lead` as the conversion, not `form_submit`.
@@ -52,7 +54,7 @@ The GA4 enhanced measurement built into the container also sends `page_view`, `s
 5. **Google Ads:** GA4 is already linked (the container has the Ads link). Use `generate_lead` as the primary conversion; `booking_request` should be secondary (retired). Keep `click_to_call` as secondary.
 6. **Confirmed (paid) bookings – offline conversions.**
    - Bookings are confirmed in BookingKoala, not on the website, so the website can't see them.
-   - Every enquiry's webhook payload now includes `attribution`: `gclid` / `gbraid` / `wbraid` plus the UTM tags and landing page of the visit (see `LEAD-WEBHOOK.md`).
+   - The webhook payload of every enquiry from the website's own forms (not the forms in Easywork) includes `attribution`: `gclid` / `gbraid` / `wbraid` plus the UTM tags and landing page of the visit (see `LEAD-WEBHOOK.md`).
    - In Make.com: store the `gclid` on the BookingKoala lead (notes or a custom field). When the booking is confirmed (for example via a BookingKoala "new booking" trigger), send Google Ads **Upload click conversion**, with that `gclid`, the confirmation time and the booking value.
    - BookingKoala's own "Tracking & Conversion" settings apply only to its own booking form, which the site no longer uses.
 

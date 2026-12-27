@@ -17,17 +17,29 @@ const MAX_HEIGHT = 12000;
  * - Easywork shows the form only on the website addresses saved in the form's settings: on previews and
  *   localhost the frame stays empty. Always put the phone number and email address next to it as ordinary text.
  * - Don't wrap it in `.card` or `.reveal`: their scroll animation would clip a form taller than the screen.
+ * - `opening` adds answers after the "#" of the address (src/lib/easywork.ts), read once the page is in the browser.
+ * - `eager` loads it at once (a form above the fold); `className` keeps room for it until it says its height;
+ *   `onHeard` is called when it first says anything; `noscript={null}` leaves the no-JavaScript line to the caller.
  */
-export function EasyworkForm({ src, title, headerHeight = 0, onSent }: { src: string; title: string; headerHeight?: number; onSent?: () => void }) {
+export function EasyworkForm({
+  src, title, headerHeight = 0, onSent, opening, eager, className, onHeard,
+  noscript = "This form needs JavaScript. Please call or email us instead.",
+}: {
+  src: string; title: string; headerHeight?: number; onSent?: () => void;
+  opening?: () => string; eager?: boolean; className?: string; onHeard?: () => void; noscript?: string | null;
+}) {
   const ref = useRef<HTMLIFrameElement>(null);
   const told = useRef(false);
   const sent = useRef(onSent);
-  useEffect(() => { sent.current = onSent; });
+  const heard = useRef(onHeard);
+  const answers = useRef(opening);
+  useEffect(() => { sent.current = onSent; heard.current = onHeard; answers.current = opening; });
   useEffect(() => {
     const frame = ref.current;
     if (!frame || !src.startsWith(`${EASYWORK_ORIGIN}/embed/`)) return;
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== EASYWORK_ORIGIN || e.source !== frame.contentWindow) return;
+      heard.current?.();
       if (e.data?.type === "easywork:form-sent" && !told.current) {
         told.current = true;
         sent.current?.();
@@ -42,15 +54,16 @@ export function EasyworkForm({ src, title, headerHeight = 0, onSent }: { src: st
     };
     window.addEventListener("message", onMessage);
     // Only now: the form may tell its height just once, and that message must not be missed.
-    if (frame.getAttribute("src") !== src) frame.src = src;
+    const address = src + (answers.current?.() ?? "");
+    if (frame.getAttribute("src") !== address) frame.src = address;
     return () => window.removeEventListener("message", onMessage);
   }, [src, headerHeight]);
 
   return (
     <>
       {/* referrerPolicy lets the form recognise this website; without it some browsers never get its height. */}
-      <iframe ref={ref} title={title} loading="lazy" referrerPolicy="strict-origin" height={720} style={{ width: "100%", border: 0, colorScheme: "light" }} />
-      <noscript>This form needs JavaScript. Please call or email us instead.</noscript>
+      <iframe ref={ref} title={title} loading={eager ? undefined : "lazy"} referrerPolicy="strict-origin" height={className ? undefined : 720} className={className} style={{ width: "100%", border: 0, colorScheme: "light" }} />
+      {noscript && <noscript>{noscript}</noscript>}
     </>
   );
 }
