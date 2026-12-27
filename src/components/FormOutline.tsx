@@ -31,7 +31,7 @@ export function FormOutline({ form }: { form: FormKind }) {
       )}
       {form === "quote" && (
         <div className="absolute inset-0 rounded-3xl border border-[#d9dadb] bg-white">
-          <div className="absolute inset-x-[21px] top-[222px] grid gap-x-[15px] gap-y-[36.6px] @min-[328px]:top-[198px] @min-[350px]:top-[201px] @min-[380px]:inset-x-[23px] @min-[380px]:top-[183px] @min-[420px]:grid-cols-2 @min-[440px]:inset-x-7 @min-[440px]:top-[188px] @min-[540px]:top-[160px]">
+          <div className="absolute inset-x-[21px] top-[222px] grid gap-x-[15px] gap-y-[36.6px] @min-[328px]:top-[198px] @min-[350px]:top-[201px] @min-[380px]:inset-x-[23px] @min-[380px]:top-[183px] @min-[420px]:grid-cols-2 @min-[440px]:inset-x-7 @min-[440px]:top-[188px] @min-[540px]:top-[160px] @min-[744px]:top-[131px]">
             {boxes(6, `${box} h-[46px] border-[#b7babf]`)}
           </div>
           <span className={`${button} absolute inset-x-[21px] bottom-[83px] h-[54px] @min-[380px]:inset-x-[23px] @min-[440px]:inset-x-7`} />
