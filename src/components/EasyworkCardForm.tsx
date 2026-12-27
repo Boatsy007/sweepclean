@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { site, telHref } from "@/lib/site";
 import { EasyworkForm } from "./EasyworkForm";
 
@@ -14,7 +14,7 @@ const SILENT_MS = 8000;
  * padding allows. Nothing is added to what the visitor reads unless the form stays silent: then "Can't see the
  * form?" appears below it, and goes again if the form turns up after all.
  */
-export function EasyworkCardForm({ src, title, heightClass, eager, opening, onSent, onUseOwn }: {
+export function EasyworkCardForm({ src, title, heightClass, eager, opening, onSent, onUseOwn, below }: {
   src: string;
   title: string;
   /** Room kept until the form says its height (FRAME_HEIGHT in src/lib/easywork.ts). */
@@ -23,6 +23,8 @@ export function EasyworkCardForm({ src, title, heightClass, eager, opening, onSe
   opening: () => string;
   onSent: () => void;
   onUseOwn: () => void;
+  /** A line of the website's own directly under the frame. */
+  below?: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [heard, setHeard] = useState(false);
@@ -56,6 +58,7 @@ export function EasyworkCardForm({ src, title, heightClass, eager, opening, onSe
         onSent={onSent}
         noscript={null}
       />
+      {below}
       {silent && !heard && (
         <p className="mt-2 text-center text-sm">
           Can&apos;t see the form? <button type="button" onClick={onUseOwn} className={link}>Use our simple form</button>

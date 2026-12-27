@@ -42,7 +42,8 @@ function firstConfirmation(id: string) {
  * Swept phones the customer, then books the clean in BookingKoala – nothing is booked here.
  *
  * Once EASYWORK_HERO_FORM has an address (src/lib/easywork.ts), the hero card keeps its photo, title and trust lines
- * and shows that form from Easywork in place of the fields, tick box and button.
+ * and shows that form from Easywork in place of the fields, tick box and button. The Easywork form has no NDIS
+ * choice, so one line under it leads to our own form with NDIS chosen (NDIS enquiries are arranged as before).
  */
 export function LeadQuoteForm({
   variant = "page",
@@ -271,6 +272,11 @@ export function LeadQuoteForm({
               opening={() => openingAnswers({ cleaningType: service ? DEFAULT_LEAD_CLEANING_TYPE[service] : undefined, suburb: defaultSuburb })}
               onSent={() => { if (testForm === undefined) track("generate_lead", { lead_type: "quote_hero", form_location: location }); }}
               onUseOwn={() => setOwn(true)}
+              below={
+                <p className="mt-2 text-center text-sm">
+                  NDIS or home care cleaning? <a href="/quote?service=ndis-cleaning" className="font-semibold text-violet underline underline-offset-2">Use our NDIS enquiry form</a>
+                </p>
+              }
             />
           ) : fields}
         </div>

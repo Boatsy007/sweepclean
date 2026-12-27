@@ -12,7 +12,9 @@
  *    twice), none for the same words from anybody else, and only lead_type and form_location in it.
  * 3. Phone, tablet and computer: the frame takes the form's height, no horizontal scrolling, layout shift under 0.1
  *    (the shift when the thank-you replaces the form is printed as well, not judged).
- * 4. On /quote: the call-back form and our own form are one press away, gone after sending, and NDIS links open ours.
+ * 4. On the homepage and suburb pages: the NDIS line under the form leads to our own form with NDIS chosen, and that
+ *    form sends to /api/quote as it did (the request is answered here, nothing is sent).
+ * 5. On /quote: the call-back form and our own form are one press away, gone after sending, and NDIS links open ours.
  */
 const { chromium } = require("playwright");
 const BASE = (process.env.BASE || "http://localhost:3100").replace(/\/$/, "");
@@ -97,6 +99,24 @@ document.getElementById("send").onclick = () => { parent.postMessage({ type: "ea
       ok(`${at}: NDIS links open our own form with it chosen, also after the call-back form`, before && await ndis());
       await page.goto(BASE + PAGE + "?mode=callback", { waitUntil: "networkidle" });
       ok(`${at}: ?mode=callback opens the call-back form`, await callback());
+    }
+    if (LEAD.lead_type === "quote_hero") {
+      await page.goto(BASE + PAGE, { waitUntil: "load" });
+      const line = page.locator('#quote a[href="/quote?service=ndis-cleaning"]');
+      ok(`${at}: the NDIS line is under the form`, (await line.count()) === 1 && await line.isVisible());
+      let posted;
+      await page.route("**/api/quote", (r) => { posted = r.request().postDataJSON(); return r.fulfill({ contentType: "application/json", body: '{"ok":true}' }); });
+      await line.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(600);
+      await line.click();
+      await page.waitForURL((u) => u.pathname === "/quote" && u.searchParams.get("service") === "ndis-cleaning");
+      await page.waitForFunction(() => document.querySelector("#qf-cleaningType")?.value === "ndis_home_care");
+      ok(`${at}: it leads to our own form with NDIS chosen, with no Easywork form`, (await page.locator("main iframe").count()) === 0);
+      for (const [id, v] of [["firstName", "Test"], ["lastName", "Person"], ["suburb", "Robina 4226"], ["phone", "0412 345 678"], ["email", "test@example.com"]]) await page.fill(`#qf-${id}`, v);
+      await page.check("#qf-consent");
+      await page.locator('form:has(#qf-firstName) button[type="submit"]').click();
+      await page.waitForURL((u) => u.pathname === "/quote/thanks").catch(() => {});
+      ok(`${at}: that form sends to /api/quote with NDIS`, posted?.kind === "quote" && posted.cleaningType === "ndis_home_care" && posted.formLocation === "quote_page" && posted.consent === true, JSON.stringify(posted)?.slice(0, 200));
     }
     ok(`${at}: nothing else outside was asked for`, outside.length === 0, [...new Set(outside)].slice(0, 3).join(" "));
     await page.context().close();

@@ -21,19 +21,22 @@ export const CALLBACK_FRAME = process.env.NEXT_PUBLIC_CALLBACK_FORM === "website
 
 /**
  * Room kept for a frame until the form says how tall it is, so the page doesn't jump. These are the heights of the
- * website's own fields, tick box and button by window width, which the Easywork forms are to match. Measure the real
- * Easywork forms once they exist and put their heights here.
+ * website's own fields, tick box and button by window width, which the Easywork forms are to match; in the hero, less
+ * the NDIS line under the frame (28px on one line, 48px on two), so the card is no taller than with our own fields.
+ * Measure the real Easywork forms once they exist and put their heights here.
  *
- *   window width    hero    call back
- *   under 360px     650px   617px
- *   360–639px       650px   597px
- *   640–1023px      369px   412px
- *   1024–1151px     650px   430px   (the hero card is too narrow for two columns here)
- *   1152–1279px     390px   430px
- *   1280px and up   390px   412px
+ *   window width    hero (+ NDIS line)    call back
+ *   under 360px     602px (+48)           617px
+ *   360–459px       602px (+48)           597px
+ *   460–639px       622px (+28)           597px
+ *   640–1023px      341px (+28)           412px
+ *   1024–1099px     602px (+48)           430px   (the hero card is too narrow for two columns up to 1151px)
+ *   1100–1151px     622px (+28)           430px
+ *   1152–1279px     362px (+28)           430px
+ *   1280px and up   362px (+28)           412px
  */
 export const FRAME_HEIGHT = {
-  hero: "h-[650px] sm:h-[369px] lg:h-[650px] min-[72rem]:h-[390px]",
+  hero: "h-[602px] min-[28.75rem]:h-[622px] sm:h-[341px] lg:h-[602px] min-[68.75rem]:h-[622px] min-[72rem]:h-[362px]",
   callback: "h-[617px] min-[360px]:h-[597px] sm:h-[412px] lg:h-[430px] xl:h-[412px]",
 };
 
