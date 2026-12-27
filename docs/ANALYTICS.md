@@ -54,7 +54,7 @@ The GA4 enhanced measurement built into the container also sends `page_view`, `s
 5. **Google Ads:** GA4 is already linked (the container has the Ads link). Use `generate_lead` as the primary conversion; `booking_request` should be secondary (retired). Keep `click_to_call` as secondary.
 6. **Confirmed (paid) bookings – offline conversions.**
    - Bookings are confirmed in BookingKoala, not on the website, so the website can't see them.
-   - Every enquiry's webhook payload now includes `attribution`: `gclid` / `gbraid` / `wbraid` plus the UTM tags and landing page of the visit (see `LEAD-WEBHOOK.md`).
+   - The webhook payload of every enquiry from the website's own forms (not the forms in Easywork) includes `attribution`: `gclid` / `gbraid` / `wbraid` plus the UTM tags and landing page of the visit (see `LEAD-WEBHOOK.md`).
    - In Make.com: store the `gclid` on the BookingKoala lead (notes or a custom field). When the booking is confirmed (for example via a BookingKoala "new booking" trigger), send Google Ads **Upload click conversion**, with that `gclid`, the confirmation time and the booking value.
    - BookingKoala's own "Tracking & Conversion" settings apply only to its own booking form, which the site no longer uses.
 

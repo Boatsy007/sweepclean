@@ -2,6 +2,8 @@
 
 **Status (22 November 2026):** Resend and the Make.com webhook are both configured on the live site (`/api/lead-status` → `"email": true, "webhook": true`). Whether Make.com creates every lead in BookingKoala has **not** been verified from the website – see "Checking BookingKoala receives every lead" below.
 
+> **Since 27 December 2026 this page is only about the website's own forms**: NDIS enquiries, "Use our simple form", and everything when a form is switched back (`src/lib/easywork.ts`). Enquiries from the forms in Easywork (homepage, suburb pages, `/quote`, call-back) go straight to Easywork, which emails the business. They don't pass through `/api/quote`: no Resend email from the website, no webhook to Make.com or BookingKoala, no acknowledgement email to the customer and no ad click ID.
+
 ## What happens to an enquiry
 
 Every enquiry form posts to `/api/quote`, which:

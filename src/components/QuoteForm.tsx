@@ -136,6 +136,7 @@ export function QuoteForm({ initialMode = "quote", onBackToQuote, website }: {
   const isCallback = data.kind === "callback";
   const easywork = CALLBACK_FRAME;
   const [own, setOwn] = useState(false); // "Use our simple form"
+  const [sent, setSent] = useState(false); // the Easywork form was received: nothing asks for the same enquiry again
   // NDIS enquiries stay on the website's own forms.
   const framed = isCallback && initialMode === "callback" && !!easywork && !own && !website && params.get("service") !== "ndis-cleaning";
   useEffect(() => { if (own) document.getElementById("name")?.focus(); }, [own]);
@@ -346,14 +347,14 @@ export function QuoteForm({ initialMode = "quote", onBackToQuote, website }: {
         {isCallback ? (
           <CallbackFields
             data={data} set={set} errors={errors} headingRef={headingRef}
-            onBack={onBackToQuote ?? (() => { set("kind", "quote"); go(0); })}
+            onBack={sent ? undefined : onBackToQuote ?? (() => { set("kind", "quote"); go(0); })}
             frame={framed ? (
               <EasyworkCardForm
                 src={easywork}
                 title="Request a call back"
                 heightClass={FRAME_HEIGHT.callback}
                 opening={() => openingAnswers({ suburb: params.get("suburb") ?? undefined })}
-                onSent={() => track("generate_lead", { lead_type: "callback" })}
+                onSent={() => { track("generate_lead", { lead_type: "callback" }); setSent(true); }}
                 onUseOwn={() => setOwn(true)}
               />
             ) : undefined}
@@ -553,7 +554,7 @@ export function Consent({ checked, onChange, error }: { checked: boolean; onChan
   );
 }
 
-function CallbackFields({ data, set, errors, headingRef, onBack, frame }: { data: Data; set: <K extends keyof Data>(k: K, v: Data[K]) => void; errors: Errors; headingRef: React.RefObject<HTMLHeadingElement | null>; onBack: () => void; /** The Easywork form, in place of the fields. */ frame?: React.ReactNode }) {
+function CallbackFields({ data, set, errors, headingRef, onBack, frame }: { data: Data; set: <K extends keyof Data>(k: K, v: Data[K]) => void; errors: Errors; headingRef: React.RefObject<HTMLHeadingElement | null>; /** Left out once an enquiry was received. */ onBack?: () => void; /** The Easywork form, in place of the fields. */ frame?: React.ReactNode }) {
   return (
     <div>
       <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">Request a call back</h2>
@@ -569,7 +570,7 @@ function CallbackFields({ data, set, errors, headingRef, onBack, frame }: { data
       <Pills label="Best time to call" name="timePref" options={TIME_OPTIONS} value={data.timePref} onChange={(v) => set("timePref", v)} compact optional />
       <Consent checked={!!data.consent} onChange={(v) => set("consent", v)} error={errors.consent} />
       </>}
-      <p className="mt-6 text-sm"><button type="button" onClick={onBack} className="font-semibold text-violet underline underline-offset-4">← Back to the online quote</button></p>
+      {onBack && <p className="mt-6 text-sm"><button type="button" onClick={onBack} className="font-semibold text-violet underline underline-offset-4">← Back to the online quote</button></p>}
     </div>
   );
 }

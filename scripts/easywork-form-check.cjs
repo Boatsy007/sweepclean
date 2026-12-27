@@ -77,6 +77,7 @@ document.getElementById("send").onclick = () => { parent.postMessage({ type: "ea
     ok(`${at}: counted once, with no personal details`, got.length === 1 && JSON.stringify(got[0][2]) === JSON.stringify(LEAD), JSON.stringify(got));
     ok(`${at}: the frame shrinks to the thank-you, which is on screen`, await el.boundingBox().then((b) => b.height === 420 && b.y > -300 && b.y < height));
     console.log(`     ${at}: layout shift with the thank-you ${(await page.evaluate(() => window.cls)).toFixed(3)}`);
+    if (PAGE === "/contact") ok(`${at}: no way to a second form offered after sending`, (await page.getByText("Back to the online quote").count()) === 0);
     if (PAGE === "/quote") {
       const own = page.locator("#qf-firstName"), frame = page.locator("main iframe");
       const callback = () => page.locator("h2:has-text('Request a call back')").waitFor({ timeout: 5000 }).then(() => true, () => false);

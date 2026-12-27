@@ -11,8 +11,7 @@ import { QuoteForm } from "./QuoteForm";
  * /quote: Swept's quote form in Easywork, with the quick call-back option underneath ("Rather talk it through?").
  * The call-back form is the same one as on /contact. ?mode=callback opens it directly.
  *
- * Our own six-field form (LeadQuoteForm, still on the homepage and the suburb pages) stays one press away, for
- * anyone who can't see the form from Easywork. To put it back in first place at once: set
+ * Our own six-field form (LeadQuoteForm) stays one press away, for anyone who can't see the form from Easywork. To put it back in first place at once: set
  * NEXT_PUBLIC_QUOTE_FORM=website in Vercel and redeploy, or roll back to the previous deployment there.
  */
 const FIRST: "easywork" | "website" = process.env.NEXT_PUBLIC_QUOTE_FORM === "website" ? "website" : "easywork";

@@ -43,7 +43,7 @@ export function openingAnswers({ cleaningType, suburb }: { cleaningType?: string
   const answers: string[] = [];
   const type = cleaningType === "ndis_home_care" ? undefined : leadCleaningTypeBy(cleaningType);
   if (type) answers.push(`service=${slug(type.label)}`);
-  if (suburb) answers.push(`suburb=${encodeURIComponent(suburb.slice(0, 80))}`);
+  if (suburb) answers.push(`suburb=${encodeURIComponent(Array.from(suburb).slice(0, 80).join(""))}`);
   return answers.length ? `#${answers.join("&")}` : "";
 }
 
