@@ -40,7 +40,7 @@ export function EasyworkCardForm({ src, title, heightClass, eager, opening, onSe
   }, []);
   const link = "font-semibold text-violet-ink underline underline-offset-2";
   return (
-    <div ref={box}>
+    <div ref={box} className="@container">
       <noscript>
         <style>{".easywork-frame{display:none}"}</style>
         <p className="text-center text-sm">
