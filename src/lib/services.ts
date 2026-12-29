@@ -95,7 +95,7 @@ export const services: Service[] = [
     ],
     steps: [
       { title: "Tell us about your home", body: "Answer a few quick questions online – rooms, frequency, suburb and any priorities." },
-      { title: "Get your written quote", body: "We confirm the price per visit, what's included, a regular day and time, and how access will work for you. In most cases your first clean can be the same day." },
+      { title: "Get your written quote", body: "We confirm the price per visit, what's included, a regular day and time, and how access will work for you. Same-day cleaning may be available depending on your location and cleaner availability." },
       { title: "First clean, then the rhythm", body: "The first visit brings everything up to standard. After that, each visit maintains it – ideally with the same cleaner every time." },
     ],
     faqs: [
@@ -129,7 +129,7 @@ export const services: Service[] = [
       },
       {
         q: "How soon can my regular cleaning start?",
-        a: "In most cases, your first clean can be booked for the same day. Request a quote online or call us, and we'll confirm the earliest time available.",
+        a: "Same-day cleaning may be available depending on your location and cleaner availability. Request a quote online or call us, and we'll confirm the earliest time available.",
       },
       {
         q: "How much does regular house cleaning cost?",
