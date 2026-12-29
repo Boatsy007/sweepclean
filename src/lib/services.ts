@@ -70,7 +70,7 @@ export const services: Service[] = [
       "Weekly, fortnightly or monthly house cleaning across Brisbane, Logan, the Gold Coast and Tweed Heads. Same checklist every visit, no lock-in. Free quote.",
     h1: "Regular house cleaning, on a schedule that suits you",
     intro:
-      "A regular clean is the difference between a house that gets cleaned and a house that stays clean. We come weekly, fortnightly or monthly, work through the same room-by-room checklist each time, and keep notes on the things you care about most.",
+      "A regular clean is the difference between a house that gets cleaned and a house that stays clean. We come weekly, fortnightly or monthly, work through the same room-by-room checklist each time, and keep notes on the things you care about most. We aim to send the same cleaner every visit, so they get to know your home.",
     suits: [
       "Families and couples who'd rather spend weekends out of the house",
       "Pet owners fighting a constant battle with hair and paw prints",
@@ -95,8 +95,8 @@ export const services: Service[] = [
     ],
     steps: [
       { title: "Tell us about your home", body: "Answer a few quick questions online – rooms, frequency, suburb and any priorities." },
-      { title: "Get your written quote", body: "We confirm the price per visit, what's included and a regular day and time." },
-      { title: "First clean, then the rhythm", body: "The first visit brings everything up to standard. After that, each visit maintains it." },
+      { title: "Get your written quote", body: "We confirm the price per visit, what's included, a regular day and time, and how access will work for you. In most cases your first clean can be the same day." },
+      { title: "First clean, then the rhythm", body: "The first visit brings everything up to standard. After that, each visit maintains it – ideally with the same cleaner every time." },
     ],
     faqs: [
       {
@@ -105,7 +105,7 @@ export const services: Service[] = [
       },
       {
         q: "Do I need to be home during the clean?",
-        a: "No. Many customers leave a key or a lockbox code, or let us in and head to work. Tell us how you'd like access to work when you request your quote.",
+        a: "No. We'll work out the access arrangement that suits you best – you can be home, leave a key or use a lockbox code. Tell us what you'd prefer when you request your quote.",
       },
       {
         q: "Do you bring your own equipment and products?",
@@ -114,6 +114,22 @@ export const services: Service[] = [
       {
         q: "Can I skip a visit when I'm away?",
         a: "Yes. Let us know ahead of time and we'll skip the visit with no charge, then pick up your usual schedule when you're back.",
+      },
+      {
+        q: "Can I reschedule a regular clean?",
+        a: "Yes. Just let us know – at least 24 hours' notice is appreciated – and we'll move your visit to another time that suits you.",
+      },
+      {
+        q: "Will I get the same cleaner each time?",
+        a: "We aim to send the same cleaner to your home every visit, so they get to know your home and your priorities. Every visit also follows the same written checklist.",
+      },
+      {
+        q: "How long does a regular house clean take?",
+        a: "A regular clean of a typical three-bedroom home usually takes 2–3 hours. It depends on the number of bedrooms and bathrooms, how often we visit and any extras. The first clean can take longer, because it brings everything up to standard.",
+      },
+      {
+        q: "How soon can my regular cleaning start?",
+        a: "In most cases, your first clean can be booked for the same day. Request a quote online or call us, and we'll confirm the earliest time available.",
       },
       {
         q: "How much does regular house cleaning cost?",
